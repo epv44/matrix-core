@@ -1,5 +1,9 @@
 import type { EvidenceRequestKind } from "../core/types.js";
-import { buildEvidenceLocatorTable, type EvidenceLocator, type EvidenceLocatorDraft } from "../core/evidence-locators.js";
+import {
+  buildEvidenceLocatorTable,
+  type EvidenceLocator,
+  type EvidenceLocatorDraft,
+} from "../core/evidence-locators.js";
 import type { ReviewWorkItem } from "./engine-types.js";
 
 export type TaskEvidenceLocator = EvidenceLocator;
@@ -27,22 +31,43 @@ function edgePath(value: string | null | undefined): string | undefined {
 
 export function buildTaskEvidenceLocatorTable(opts: { snapshotId: string; workItem: ReviewWorkItem }) {
   const { snapshotId, workItem } = opts;
-  const scopePaths = [...new Set([
-    ...workItem.code.map((entry) => entry.file),
-    ...workItem.primarySymbols.map((symbol) => symbol.file),
-    ...workItem.relatedSymbols.map((symbol) => symbol.file),
-    ...workItem.graphEdges.flatMap((edge) => [edgePath(edge.source), edgePath(edge.target)]),
-  ].filter((value): value is string => Boolean(value)))].sort();
+  const scopePaths = [
+    ...new Set(
+      [
+        ...workItem.code.map((entry) => entry.file),
+        ...workItem.primarySymbols.map((symbol) => symbol.file),
+        ...workItem.relatedSymbols.map((symbol) => symbol.file),
+        ...workItem.graphEdges.flatMap((edge) => [edgePath(edge.source), edgePath(edge.target)]),
+      ].filter((value): value is string => Boolean(value)),
+    ),
+  ].sort();
   const drafts: EvidenceLocatorDraft[] = [];
   for (const symbol of [...workItem.primarySymbols, ...workItem.relatedSymbols]) {
-    drafts.push({ mode: "symbol", canonicalValue: symbol.qualifiedName, pathBound: symbol.file, allowedEvidenceKinds: ["definition", "implementation", "type"] });
+    drafts.push({
+      mode: "symbol",
+      canonicalValue: symbol.qualifiedName,
+      pathBound: symbol.file,
+      allowedEvidenceKinds: ["definition", "implementation", "type"],
+    });
     for (const relationshipKind of relationKinds) {
-      drafts.push({ mode: "relationship", canonicalValue: symbol.qualifiedName, sourceSymbol: symbol.qualifiedName, relationshipKind, pathBound: symbol.file, allowedEvidenceKinds: [relationshipKind] });
+      drafts.push({
+        mode: "relationship",
+        canonicalValue: symbol.qualifiedName,
+        sourceSymbol: symbol.qualifiedName,
+        relationshipKind,
+        pathBound: symbol.file,
+        allowedEvidenceKinds: [relationshipKind],
+      });
     }
   }
   for (const edge of workItem.graphEdges) {
     if (simpleLiteral(edge.targetText)) {
-      drafts.push({ mode: "literal", canonicalValue: edge.targetText, pathBound: edge.source.split(":")[0], allowedEvidenceKinds: ["usage", "search"] });
+      drafts.push({
+        mode: "literal",
+        canonicalValue: edge.targetText,
+        pathBound: edge.source.split(":")[0],
+        allowedEvidenceKinds: ["usage", "search"],
+      });
     }
   }
   const uniqueDrafts = [...new Map(drafts.map((draft) => [JSON.stringify(draft), draft])).values()];
@@ -59,7 +84,8 @@ export function buildTaskEvidenceLocatorTable(opts: { snapshotId: string; workIt
   for (const locator of table.locators) {
     let subject: string;
     if (locator.mode === "symbol" || locator.mode === "relationship") {
-      subject = symbolOrdinal.get(`${locator.pathBound ?? ""}\0${locator.canonicalValue}`) ?? `symbol-${selectors.length + 1}`;
+      subject =
+        symbolOrdinal.get(`${locator.pathBound ?? ""}\0${locator.canonicalValue}`) ?? `symbol-${selectors.length + 1}`;
     } else if (locator.mode === "literal") {
       subject = literalOrdinal.get(locator.canonicalValue) ?? `literal-${++literalIndex}`;
       literalOrdinal.set(locator.canonicalValue, subject);
@@ -69,9 +95,10 @@ export function buildTaskEvidenceLocatorTable(opts: { snapshotId: string; workIt
     for (const kind of locator.allowedEvidenceKinds) {
       const key = `${subject}.${kind}`;
       if (selectors.some((selector) => selector.key === key)) continue;
-      const description = locator.mode === "relationship"
-        ? `${kind} of ${locator.canonicalValue}`
-        : `${kind} for ${locator.canonicalValue}`;
+      const description =
+        locator.mode === "relationship"
+          ? `${kind} of ${locator.canonicalValue}`
+          : `${kind} for ${locator.canonicalValue}`;
       selectors.push({ key, label: `${description}${locator.pathBound ? ` (${locator.pathBound})` : ""}`, locator });
     }
   }
@@ -79,11 +106,17 @@ export function buildTaskEvidenceLocatorTable(opts: { snapshotId: string; workIt
   return { ...table, selectors };
 }
 
-export function buildTaskEvidenceLocators(opts: { snapshotId: string; workItem: ReviewWorkItem }): TaskEvidenceLocator[] {
+export function buildTaskEvidenceLocators(opts: {
+  snapshotId: string;
+  workItem: ReviewWorkItem;
+}): TaskEvidenceLocator[] {
   return buildTaskEvidenceLocatorTable(opts).locators;
 }
 
-export function buildTaskEvidenceSelectors(opts: { snapshotId: string; workItem: ReviewWorkItem }): TaskEvidenceSelector[] {
+export function buildTaskEvidenceSelectors(opts: {
+  snapshotId: string;
+  workItem: ReviewWorkItem;
+}): TaskEvidenceSelector[] {
   return buildTaskEvidenceLocatorTable(opts).selectors;
 }
 
@@ -100,13 +133,17 @@ export function selectorToEvidenceRequest(selector: TaskEvidenceSelector, reason
   return locatorToEvidenceRequest(selector.locator, kind, reason);
 }
 
-export function locatorToEvidenceRequest(locator: TaskEvidenceLocator, evidenceKind: EvidenceRequestKind, reason: string) {
+export function locatorToEvidenceRequest(
+  locator: TaskEvidenceLocator,
+  evidenceKind: EvidenceRequestKind,
+  reason: string,
+) {
   return {
     kind: evidenceKind,
     locatorId: locator.id,
     taskId: locator.taskId,
     snapshotId: locator.snapshotId,
-    locatorMode: locator.mode === "literal" ? "literal" as const : "symbol" as const,
+    locatorMode: locator.mode === "literal" ? ("literal" as const) : ("symbol" as const),
     ...(locator.mode === "literal" ? { query: locator.canonicalValue } : { symbol: locator.canonicalValue }),
     ...(locator.pathBound ? { pathHint: locator.pathBound } : {}),
     reason,

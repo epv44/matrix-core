@@ -118,9 +118,7 @@ describe("unified v2 verification pipeline", () => {
                   d: "Callers assume value returns one.",
                   p: "value",
                   q: 0.9,
-                  e: implementationSelector
-                    ? [{ selector: implementationSelector, r: "inspect producer" }]
-                    : [],
+                  e: implementationSelector ? [{ selector: implementationSelector, r: "inspect producer" }] : [],
                 },
               ],
             }),

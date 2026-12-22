@@ -22,8 +22,12 @@ describe("provider diagnostic treatments", () => {
   });
 
   it("changes only the prompt variant in the matched delta-first treatment", () => {
-    const control = resolveEvalTreatment(VLLM_METAL_THINKING_4B_RULE_BOUND_STATE_SCAN_OUTPUT_MAX_FIT_THINKING_1K_TREATMENT)!;
-    const treatment = resolveEvalTreatment(VLLM_METAL_THINKING_4B_RULE_BOUND_DELTA_FIRST_OUTPUT_MAX_FIT_THINKING_1K_TREATMENT)!;
+    const control = resolveEvalTreatment(
+      VLLM_METAL_THINKING_4B_RULE_BOUND_STATE_SCAN_OUTPUT_MAX_FIT_THINKING_1K_TREATMENT,
+    )!;
+    const treatment = resolveEvalTreatment(
+      VLLM_METAL_THINKING_4B_RULE_BOUND_DELTA_FIRST_OUTPUT_MAX_FIT_THINKING_1K_TREATMENT,
+    )!;
     const { candidatePromptVariant: controlPrompt, ...controlSettings } = control;
     const { candidatePromptVariant: treatmentPrompt, ...treatmentSettings } = treatment;
     expect(controlPrompt).toBe("branch-analysis-state-scan-v2");
@@ -50,7 +54,9 @@ describe("provider diagnostic treatments", () => {
   });
 
   it("defines the larger-thinking diagnostic with explicit context, output, and timeout headroom", () => {
-    expect(resolveEvalTreatment(VLLM_METAL_THINKING_4B_RULE_BOUND_DELTA_FIRST_OUTPUT_3K_THINKING_2K_LONG_TIMEOUT_TREATMENT)).toMatchObject({
+    expect(
+      resolveEvalTreatment(VLLM_METAL_THINKING_4B_RULE_BOUND_DELTA_FIRST_OUTPUT_3K_THINKING_2K_LONG_TIMEOUT_TREATMENT),
+    ).toMatchObject({
       candidateContextTokens: 6144,
       candidateOutputTokens: 3072,
       candidateThinkingTokens: 2048,
@@ -139,5 +145,4 @@ describe("provider diagnostic treatments", () => {
       inference: expect.objectContaining({ thinking: true, timeoutMs: 900_000 }),
     });
   });
-
 });

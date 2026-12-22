@@ -139,17 +139,32 @@ describe("adaptive projection planning", () => {
       id,
       kind: "local",
       priority: 100,
-      primarySymbols: [changed], relatedSymbols: [], code: [], graphEdges: [], rules: [], estimatedTokens: 1,
-      rankFactors: { edgeRisk: 0, changedEndpoints: 1, productionSurface: 1, changedLines: 1, graphDegree: degree, degreeContribution: graphDegreeContribution(degree) },
+      primarySymbols: [changed],
+      relatedSymbols: [],
+      code: [],
+      graphEdges: [],
+      rules: [],
+      estimatedTokens: 1,
+      rankFactors: {
+        edgeRisk: 0,
+        changedEndpoints: 1,
+        productionSurface: 1,
+        changedLines: 1,
+        graphDegree: degree,
+        degreeContribution: graphDegreeContribution(degree),
+      },
     });
     expect(rankWorkItems([item("low", 1), item("high", 4)]).map((entry) => entry.id)).toEqual(["high", "low"]);
     expect(rankWorkItems([item("low", 1), item("high", 4)]).map((entry) => entry.rank)).toEqual([1, 2]);
-    expect(rankWorkItems([item("low", 1), item("high", 4)], { includeDegree: false }).map((entry) => entry.id)).toEqual([
-      "low",
-      "high",
-    ]);
+    expect(rankWorkItems([item("low", 1), item("high", 4)], { includeDegree: false }).map((entry) => entry.id)).toEqual(
+      ["low", "high"],
+    );
     const genericHub = item("hub", DEGREE_CAP);
-    const critical = { ...item("critical", 0), priority: 125, rankFactors: { ...item("critical", 0).rankFactors, semanticRisk: 125 } };
+    const critical = {
+      ...item("critical", 0),
+      priority: 125,
+      rankFactors: { ...item("critical", 0).rankFactors, semanticRisk: 125 },
+    };
     expect(riskScore(critical)).toBeGreaterThan(riskScore(genericHub));
   });
 
@@ -166,7 +181,10 @@ describe("adaptive projection planning", () => {
       estimatedTokens: 1,
       rankFactors: { edgeRisk: 0, changedEndpoints: 1, productionSurface: 1, changedLines: 1, graphDegree: 0 },
     });
-    const ranked = [{ ...make("low"), rank: 1 }, { ...make("high"), rank: 2 }];
+    const ranked = [
+      { ...make("low"), rank: 1 },
+      { ...make("high"), rank: 2 },
+    ];
     expect(selectWorkItems(ranked, 1, 10_000).selected.map((entry) => entry.id)).toEqual(["low"]);
   });
 
@@ -179,21 +197,46 @@ describe("adaptive projection planning", () => {
       profile: small,
       rules,
       inputBudgetTokens: budget,
-      policy: { maxParallelUnits: 20, maxRulesPerUnit: 8, maxUnitsPerChangedSymbol: 6, preferSemanticBoundaries: true, hunkFallback: true },
+      policy: {
+        maxParallelUnits: 20,
+        maxRulesPerUnit: 8,
+        maxUnitsPerChangedSymbol: 6,
+        preferSemanticBoundaries: true,
+        hunkFallback: true,
+      },
     });
     const local = items.find((item) => item.kind === "local");
     expect(local?.primarySymbols).toEqual([changed]);
     expect(local?.code[0]).toMatchObject({ file: "api.ts", symbol: "read", changed: true });
     expect(local?.estimatedTokens).toBeGreaterThan(0);
     expect(local?.estimatedTokens).toBeLessThanOrEqual(budget);
-    const again = buildWorkItems({ projection, graph, profile: small, rules, inputBudgetTokens: budget, policy: { maxParallelUnits: 20, maxRulesPerUnit: 8, maxUnitsPerChangedSymbol: 6, preferSemanticBoundaries: true, hunkFallback: true } });
+    const again = buildWorkItems({
+      projection,
+      graph,
+      profile: small,
+      rules,
+      inputBudgetTokens: budget,
+      policy: {
+        maxParallelUnits: 20,
+        maxRulesPerUnit: 8,
+        maxUnitsPerChangedSymbol: 6,
+        preferSemanticBoundaries: true,
+        hunkFallback: true,
+      },
+    });
     expect(again.map((item) => item.id)).toEqual(items.map((item) => item.id));
   });
 
   it("falls back to changed hunk context when semantic symbols are unavailable", () => {
     expect(extensionLanguage("worker.py")).toBe("python");
     expect(extensionLanguage("worker.rb")).toBe("rb");
-    const noSymbols = buildProjection({ scope, graph: { ...graph, changedSymbols: [], nodes: [], edges: [] }, profile: small, rules: [], kind: "full" });
+    const noSymbols = buildProjection({
+      scope,
+      graph: { ...graph, changedSymbols: [], nodes: [], edges: [] },
+      profile: small,
+      rules: [],
+      kind: "full",
+    });
     const fallback = noSymbols.code.find((item) => item.changed);
     expect(fallback?.reason).toContain("changed hunk fallback");
     expect(fallback?.content).toContain("read");
@@ -386,8 +429,17 @@ describe("adaptive projection planning", () => {
       priority,
       primarySymbols: [changed],
       relatedSymbols: kind === "interaction" ? [consumer] : [],
-      code: [], graphEdges: kind === "interaction" ? [edge] : [], rules: [], estimatedTokens: tokens,
-      rankFactors: { edgeRisk: kind === "interaction" ? 100 : 0, changedEndpoints: 1, productionSurface: 1, changedLines: 1, graphDegree: 1 },
+      code: [],
+      graphEdges: kind === "interaction" ? [edge] : [],
+      rules: [],
+      estimatedTokens: tokens,
+      rankFactors: {
+        edgeRisk: kind === "interaction" ? 100 : 0,
+        changedEndpoints: 1,
+        productionSurface: 1,
+        changedLines: 1,
+        graphDegree: 1,
+      },
     });
     const interaction = item("interaction:contract", "interaction", 80, 40);
     const local = item("local:primary", "local", 200, 40);
@@ -414,12 +466,7 @@ describe("adaptive projection planning", () => {
       reason: "test",
       estimatedTokens: tokens,
     });
-    const item = (
-      id: string,
-      kind: ReviewWorkItem["kind"],
-      rank: number,
-      contentTokens: number,
-    ): ReviewWorkItem => ({
+    const item = (id: string, kind: ReviewWorkItem["kind"], rank: number, contentTokens: number): ReviewWorkItem => ({
       id,
       kind,
       rank,
@@ -505,7 +552,7 @@ describe("adaptive projection planning", () => {
     // Reproduces the budgeting-holdings failure mode: a wide focus with modest
     // budget must still cover an anchor a dozen lines into the changed range.
     const lines = Array.from({ length: 120 }, (_, index) => `line-${index + 1}`);
-    lines[27] = "const source = row.value_source === \"holdings\" ? \"Holdings\" : \"Account balance\";";
+    lines[27] = 'const source = row.value_source === "holdings" ? "Holdings" : "Account balance";';
     const body = lines.join("\n");
     const wideSymbol = {
       ...changed,
@@ -556,8 +603,7 @@ describe("adaptive projection planning", () => {
     });
     const local = items.find((item) => item.kind === "local");
     const covered = local?.code.some(
-      (snippet) =>
-        snippet.content.includes("value_source") && snippet.content.includes("Account balance"),
+      (snippet) => snippet.content.includes("value_source") && snippet.content.includes("Account balance"),
     );
     expect(covered).toBe(true);
   });

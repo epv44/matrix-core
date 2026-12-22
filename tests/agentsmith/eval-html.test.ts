@@ -3,7 +3,13 @@ import { renderEvalHtml } from "../../tools/agentsmith-evals/src/html-report.js"
 
 describe("eval HTML renderer", () => {
   it("is deterministic and retains nested metrics and statuses", () => {
-    const input = { run: { status: "PASS", metrics: { precision: { numerator: 2, denominator: 4, direction: "higher" } }, cases: [{ state: "PARTIAL" }] } };
+    const input = {
+      run: {
+        status: "PASS",
+        metrics: { precision: { numerator: 2, denominator: 4, direction: "higher" } },
+        cases: [{ state: "PARTIAL" }],
+      },
+    };
     const html = renderEvalHtml(input);
     expect(html).toBe(renderEvalHtml(input));
     for (const title of ["Summary", "Pipeline", "Cases"]) expect(html).toContain(title);
@@ -82,7 +88,9 @@ describe("eval HTML renderer", () => {
             oracleSatisfied: false,
             reasonCode: "verifier-insufficient-evidence",
             topline: { metrics: { "coverage.changedFiles.rate": { value: 0.8 } } },
-            tiers: [{ tier: "stage", status: "pass", metrics: { metrics: { "coverage.changedFiles.rate": { value: 1 } } } }],
+            tiers: [
+              { tier: "stage", status: "pass", metrics: { metrics: { "coverage.changedFiles.rate": { value: 1 } } } },
+            ],
           },
         ],
         componentMatrix: [],

@@ -14,11 +14,7 @@ function symbol(file: string, qualifiedName: string) {
   };
 }
 
-function workItem(
-  id: string,
-  kind: ReviewWorkItem["kind"],
-  primary: ReturnType<typeof symbol>[],
-): ReviewWorkItem {
+function workItem(id: string, kind: ReviewWorkItem["kind"], primary: ReturnType<typeof symbol>[]): ReviewWorkItem {
   return {
     id,
     kind,

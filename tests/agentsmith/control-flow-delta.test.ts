@@ -21,18 +21,20 @@ function item(overrides: Partial<ReviewWorkItem> = {}): ReviewWorkItem {
     relatedSymbols: [],
     graphEdges: [],
     rules: [],
-    code: [{
-      id: "routes",
-      file: "src/routes.ts",
-      startLine: 1,
-      endLine: 7,
-      symbol: "deleteUser",
-      content: `export interface Session {\n  role: "admin" | "member";\n}\nexport function deleteUser(session: Session | null, userId: string): string {\n  const role = session?.role;\n  if (!session && role !== "admin") throw new Error("forbidden");\n  return \`deleted:\${userId}\`;\n}`,
-      changed: true,
-      score: 100,
-      reason: "changed",
-      estimatedTokens: 80,
-    }],
+    code: [
+      {
+        id: "routes",
+        file: "src/routes.ts",
+        startLine: 1,
+        endLine: 7,
+        symbol: "deleteUser",
+        content: `export interface Session {\n  role: "admin" | "member";\n}\nexport function deleteUser(session: Session | null, userId: string): string {\n  const role = session?.role;\n  if (!session && role !== "admin") throw new Error("forbidden");\n  return \`deleted:\${userId}\`;\n}`,
+        changed: true,
+        score: 100,
+        reason: "changed",
+        estimatedTokens: 80,
+      },
+    ],
     promptVisibleRanges: [{ file: "src/routes.ts", start: 1, end: 7 }],
     estimatedTokens: 200,
     ...overrides,
@@ -96,19 +98,25 @@ describe("control-flow delta", () => {
   });
 
   it("emits no delta when a syntactic rewrite preserves finite-state behavior", () => {
-    const diff = authDiff.replace('!session || session.role !== "admin"', 'session.role !== "admin" || !session').replace('!session && role !== "admin"', 'role !== "admin" || !session');
+    const diff = authDiff
+      .replace('!session || session.role !== "admin"', 'session.role !== "admin" || !session')
+      .replace('!session && role !== "admin"', 'role !== "admin" || !session');
     expect(deriveControlFlowDeltas({ diff, workItem: item() })).toEqual([]);
   });
 
   it("does not emit a delta when the changed guard is outside prompt-visible code", () => {
-    expect(deriveControlFlowDeltas({
-      diff: authDiff,
-      workItem: item({ promptVisibleRanges: [{ file: "src/routes.ts", start: 1, end: 4 }] }),
-    })).toEqual([]);
+    expect(
+      deriveControlFlowDeltas({
+        diff: authDiff,
+        workItem: item({ promptVisibleRanges: [{ file: "src/routes.ts", start: 1, end: 4 }] }),
+      }),
+    ).toEqual([]);
   });
 
   it("does not guess through unsupported expressions", () => {
-    const diff = authDiff.replace('!session || session.role !== "admin"', 'canDelete(session)').replace('!session && role !== "admin"', 'canDelete(session, role)');
+    const diff = authDiff
+      .replace('!session || session.role !== "admin"', "canDelete(session)")
+      .replace('!session && role !== "admin"', "canDelete(session, role)");
     expect(deriveControlFlowDeltas({ diff, workItem: item() })).toEqual([]);
   });
 });

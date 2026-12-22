@@ -24,8 +24,9 @@ describe("substantive diagnostic normalization", () => {
       impactGroups: [["delete user", "deletion"]],
       forbidden: [],
     };
-    expect(evaluateConceptCoverage("A member reaches deleteUser because the && admin guard short circuits.", contract))
-      .toMatchObject({ trigger: true, invariant: true, impact: true, forbidden: false, impactContradiction: false });
+    expect(
+      evaluateConceptCoverage("A member reaches deleteUser because the && admin guard short circuits.", contract),
+    ).toMatchObject({ trigger: true, invariant: true, impact: true, forbidden: false, impactContradiction: false });
     expect(evaluateConceptCoverage("A member reaches deleteUser past the admin guard.", contract).trigger).toBe(false);
   });
 
@@ -37,10 +38,16 @@ describe("substantive diagnostic normalization", () => {
       impactGroups: [["account balance"]],
       forbidden: ["runtime error"],
     };
-    expect(evaluateConceptCoverage("cash_snapshot has the wrong label Account balance; this is a runtime error", contract).forbidden)
-      .toBe(true);
-    expect(evaluateConceptCoverage("cash_snapshot has the wrong label Account balance; this is not a runtime error", contract).forbidden)
-      .toBe(false);
+    expect(
+      evaluateConceptCoverage("cash_snapshot has the wrong label Account balance; this is a runtime error", contract)
+        .forbidden,
+    ).toBe(true);
+    expect(
+      evaluateConceptCoverage(
+        "cash_snapshot has the wrong label Account balance; this is not a runtime error",
+        contract,
+      ).forbidden,
+    ).toBe(false);
   });
 
   it("flags an explicitly negated harmful impact", () => {
@@ -51,8 +58,9 @@ describe("substantive diagnostic normalization", () => {
       impactGroups: [["delete user"]],
       forbidden: [],
     };
-    expect(evaluateConceptCoverage("A member is not permitted to delete users; admin is required.", contract))
-      .toMatchObject({ impact: true, impactContradiction: true });
+    expect(
+      evaluateConceptCoverage("A member is not permitted to delete users; admin is required.", contract),
+    ).toMatchObject({ impact: true, impactContradiction: true });
   });
 
   it("keeps domain compatibility finite and exposes stable provenance", () => {
@@ -62,4 +70,3 @@ describe("substantive diagnostic normalization", () => {
     expect(SUBSTANTIVE_NORMALIZATION_HASH).toMatch(/^[a-f0-9]{64}$/);
   });
 });
-

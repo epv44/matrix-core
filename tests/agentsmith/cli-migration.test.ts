@@ -32,7 +32,15 @@ describe("AgentSmith CLI migration", () => {
       fs.writeFileSync(input, JSON.stringify({ suite: "component", evalStatus: "pass" }));
       execFileSync(
         process.execPath,
-        ["--import", "tsx", path.join(repositoryRoot, "tools/agentsmith-evals/src/cli.ts"), "html", input, "--output", output],
+        [
+          "--import",
+          "tsx",
+          path.join(repositoryRoot, "tools/agentsmith-evals/src/cli.ts"),
+          "html",
+          input,
+          "--output",
+          output,
+        ],
         { cwd: repositoryRoot, stdio: "pipe" },
       );
       expect(fs.existsSync(output)).toBe(true);

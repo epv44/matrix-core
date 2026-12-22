@@ -148,13 +148,8 @@ export const sqlfluffPlugin: QualityPlugin = {
         const templaterConfig = path.join(temporary, "sqlfluff-project.cfg");
         const options = Object.entries(facet.templater_options ?? {});
         if (options.length > 0) {
-          const section = options
-            .map(([key, value]) => `${key} = ${value}`)
-            .join("\n");
-          fs.writeFileSync(
-            templaterConfig,
-            `[sqlfluff:templater:${facet.templater}]\n${section}\n`,
-          );
+          const section = options.map(([key, value]) => `${key} = ${value}`).join("\n");
+          fs.writeFileSync(templaterConfig, `[sqlfluff:templater:${facet.templater}]\n${section}\n`);
         }
         const args = [
           "lint",

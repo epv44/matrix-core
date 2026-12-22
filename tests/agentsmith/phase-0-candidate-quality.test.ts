@@ -65,11 +65,7 @@ function trace() {
   } as any;
 }
 
-function execution(
-  candidates: any[] = [],
-  evidenceOutcomes: Record<string, unknown[]> = {},
-  verification: any[] = [],
-) {
+function execution(candidates: any[] = [], evidenceOutcomes: Record<string, unknown[]> = {}, verification: any[] = []) {
   return {
     candidates,
     verification,
@@ -170,7 +166,8 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
     const actual = candidate({
       severity: "medium",
       title: "Null result reaches the caller",
-      description: "Trigger: producer returns null. Invariant: caller must handle nullable results. Impact: the caller sees a null impact.",
+      description:
+        "Trigger: producer returns null. Invariant: caller must handle nullable results. Impact: the caller sees a null impact.",
       evidenceRequests: [{ kind: "callers", symbol: "loadValue", reason: "check caller contract" }],
     });
     const diagnostics = collectCandidateNearMissDiagnostics({
@@ -219,8 +216,16 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       hermetic: false,
     });
 
-    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({ value: 0, numerator: 0, denominator: 1 });
-    expect(candidateMetric(stages, "evidenceRequestCompleteness")).toMatchObject({ value: null, numerator: 0, denominator: 0 });
+    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({
+      value: 0,
+      numerator: 0,
+      denominator: 1,
+    });
+    expect(candidateMetric(stages, "evidenceRequestCompleteness")).toMatchObject({
+      value: null,
+      numerator: 0,
+      denominator: 0,
+    });
     expect(candidateMetric(stages, "anchorValidity")).toMatchObject({ value: 1, numerator: 1, denominator: 1 });
 
     const audits = evaluateOracleResolutions({
@@ -242,8 +247,16 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       hermetic: false,
     });
 
-    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({ value: 1, numerator: 1, denominator: 1 });
-    expect(candidateMetric(stages, "evidenceRequestCompleteness")).toMatchObject({ value: 0, numerator: 0, denominator: 1 });
+    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({
+      value: 1,
+      numerator: 1,
+      denominator: 1,
+    });
+    expect(candidateMetric(stages, "evidenceRequestCompleteness")).toMatchObject({
+      value: 0,
+      numerator: 0,
+      denominator: 1,
+    });
   });
 
   it("counts locator-bearing requests as valid and empty requests as invalid", () => {
@@ -285,7 +298,11 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       tier: "live",
       hermetic: false,
     });
-    expect(candidateMetric(missing, "expectedCandidateRecall")).toMatchObject({ value: 0, numerator: 0, denominator: 1 });
+    expect(candidateMetric(missing, "expectedCandidateRecall")).toMatchObject({
+      value: 0,
+      numerator: 0,
+      denominator: 1,
+    });
 
     const negative = { ...expected, id: "forbidden", expectedPresence: false, expectedVerdict: "rejected" };
     const forbidden = evaluateStages({
@@ -297,7 +314,11 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       hermetic: false,
     });
     expect(candidateMetric(forbidden, "forbiddenCandidates")).toMatchObject({ value: 1 });
-    expect(candidateMetric(forbidden, "expectedCandidateRecall")).toMatchObject({ value: null, numerator: 0, denominator: 0 });
+    expect(candidateMetric(forbidden, "expectedCandidateRecall")).toMatchObject({
+      value: null,
+      numerator: 0,
+      denominator: 0,
+    });
   });
 
   it("rejects malformed candidate declarations instead of manufacturing a denominator", () => {
@@ -317,7 +338,13 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
           sensitiveContentExemptions: [],
         },
         evaluationScope: { stages: ["candidates"] },
-        groundTruth: { reviewed: true, reviewedBy: "test", reviewedAt: "2026-08-28T00:00:00.000Z", contractFamily: "test", exhaustiveCandidates: true },
+        groundTruth: {
+          reviewed: true,
+          reviewedBy: "test",
+          reviewedAt: "2026-08-28T00:00:00.000Z",
+          contractFamily: "test",
+          exhaustiveCandidates: true,
+        },
         expectations: { candidates: { items: [{ ...expected, file: "" }] } },
       }),
     ).toThrow(/file/);
@@ -481,7 +508,8 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       line: 12,
       severity: "medium",
       title: "Nullable producer result reaches caller",
-      description: "The producer returns null, violating the caller nullable invariant and causing a dereference crash.",
+      description:
+        "The producer returns null, violating the caller nullable invariant and causing a dereference crash.",
     });
     const diagnostics = collectCandidateNearMissDiagnostics({
       definition: diagnosticDefinition,
@@ -506,8 +534,16 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       tier: "live",
       hermetic: false,
     });
-    expect(candidateMetric(stages, "substantiveCaseCapability")).toMatchObject({ value: 1, numerator: 1, denominator: 1 });
-    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({ value: 0, numerator: 0, denominator: 1 });
+    expect(candidateMetric(stages, "substantiveCaseCapability")).toMatchObject({
+      value: 1,
+      numerator: 1,
+      denominator: 1,
+    });
+    expect(candidateMetric(stages, "expectedCandidateRecall")).toMatchObject({
+      value: 0,
+      numerator: 0,
+      denominator: 1,
+    });
   });
 
   it("reports completed, attempted, finding-fidelity, and failure denominators independently", () => {
@@ -532,8 +568,16 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       ],
     });
     const completedMetric = (name: string) => completed.metrics.find((item) => item.name === name);
-    expect(completedMetric("substantiveCompletedCallRecognition")).toMatchObject({ numerator: 3, denominator: 4, value: 0.75 });
-    expect(completedMetric("substantiveAttemptedCallRecognition")).toMatchObject({ numerator: 3, denominator: 4, value: 0.75 });
+    expect(completedMetric("substantiveCompletedCallRecognition")).toMatchObject({
+      numerator: 3,
+      denominator: 4,
+      value: 0.75,
+    });
+    expect(completedMetric("substantiveAttemptedCallRecognition")).toMatchObject({
+      numerator: 3,
+      denominator: 4,
+      value: 0.75,
+    });
     expect(completedMetric("substantiveFindingFidelity")).toMatchObject({ numerator: 3, denominator: 3, value: 1 });
     expect(completedMetric("substantiveProviderFailureRate")).toMatchObject({ numerator: 0, denominator: 4, value: 0 });
 
@@ -549,8 +593,16 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       ],
     });
     const failedMetric = (name: string) => failed.metrics.find((item) => item.name === name);
-    expect(failedMetric("substantiveCompletedCallRecognition")).toMatchObject({ numerator: 3, denominator: 3, value: 1 });
-    expect(failedMetric("substantiveAttemptedCallRecognition")).toMatchObject({ numerator: 3, denominator: 4, value: 0.75 });
+    expect(failedMetric("substantiveCompletedCallRecognition")).toMatchObject({
+      numerator: 3,
+      denominator: 3,
+      value: 1,
+    });
+    expect(failedMetric("substantiveAttemptedCallRecognition")).toMatchObject({
+      numerator: 3,
+      denominator: 4,
+      value: 0.75,
+    });
     expect(failedMetric("substantiveFindingFidelity")).toMatchObject({ numerator: 3, denominator: 3, value: 1 });
     expect(failedMetric("substantiveProviderFailureRate")).toMatchObject({ numerator: 1, denominator: 4, value: 0.25 });
   });
@@ -570,7 +622,13 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
         redistributable: false,
         sensitiveContentExemptions: [],
       },
-      groundTruth: { reviewed: true, reviewedBy: "test", reviewedAt: "2026-08-28T00:00:00.000Z", contractFamily: "test", exhaustiveCandidates: true },
+      groundTruth: {
+        reviewed: true,
+        reviewedBy: "test",
+        reviewedAt: "2026-08-28T00:00:00.000Z",
+        contractFamily: "test",
+        exhaustiveCandidates: true,
+      },
       evaluationScope: { stages: ["candidates"] },
       expectations: { candidates: { items: [expected] } },
     });
@@ -599,7 +657,9 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
                   stage: "candidates",
                   evaluation: "executed",
                   causalStatus: "healthy",
-                  metrics: [{ name: "titleSimilarity", value: null, numerator: 0, denominator: 0, direction: "higher" }],
+                  metrics: [
+                    { name: "titleSimilarity", value: null, numerator: 0, denominator: 0, direction: "higher" },
+                  ],
                   diagnostics: [],
                 },
               ],
@@ -617,7 +677,9 @@ describe("Phase 0 candidate-quality measurement contracts", () => {
       expect.arrayContaining([expect.objectContaining({ name: "titleSimilarity", value: null })]),
     );
     expect(first.pipeline.stages.find((stage) => stage.id === "candidates")?.metrics).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: "candidateFindingRecall", value: null, denominator: 0 })]),
+      expect.arrayContaining([
+        expect.objectContaining({ name: "candidateFindingRecall", value: null, denominator: 0 }),
+      ]),
     );
   });
 });

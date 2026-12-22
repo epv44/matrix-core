@@ -25,10 +25,7 @@ export type CandidateGenerationArm =
   | "host-referenced-witness";
 
 export type CandidateInferenceMode =
-  | "structured"
-  | "thinking-no-format"
-  | "thinking-structured"
-  | "thinking-conclusion-then-structured";
+  "structured" | "thinking-no-format" | "thinking-structured" | "thinking-conclusion-then-structured";
 
 export type CandidateConclusionDecision = "finding" | "no_finding" | "insufficient_context";
 
@@ -241,11 +238,7 @@ export interface CandidateBatch {
   contractDrops?: Array<{
     candidateIndex: number;
     reason:
-      | "unknown-selector"
-      | "invalid-selector"
-      | "unknown-witness"
-      | "invalid-basis-rule"
-      | "witness-expand-failure";
+      "unknown-selector" | "invalid-selector" | "unknown-witness" | "invalid-basis-rule" | "witness-expand-failure";
     selector?: string;
   }>;
   error?: string;

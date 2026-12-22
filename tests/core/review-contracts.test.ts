@@ -78,12 +78,12 @@ describe("Phase 1 review contracts", () => {
       riskScore: unitWithoutId.riskScore,
       kind: unitWithoutId.kind,
     };
-    expect(serializeReviewContract({ z: 1, a: { y: 2, x: 1 } } as never)).toBe(
-      '{"a":{"x":1,"y":2},"z":1}',
-    );
+    expect(serializeReviewContract({ z: 1, a: { y: 2, x: 1 } } as never)).toBe('{"a":{"x":1,"y":2},"z":1}');
     expect(serializeReviewContract(task as never)).toBe(serializeReviewContract({ ...task } as never));
     expect(deterministicReviewUnitId(unitWithoutId)).toMatch(/^unit-[a-f0-9]{16}$/);
-    expect(deterministicReviewUnitId(unitWithoutId)).toBe(deterministicReviewUnitId(reordered as Omit<ReviewUnit, "id">));
+    expect(deterministicReviewUnitId(unitWithoutId)).toBe(
+      deterministicReviewUnitId(reordered as Omit<ReviewUnit, "id">),
+    );
   });
 
   it("accepts a valid bounded ReviewTask descriptor", () => {
@@ -94,30 +94,42 @@ describe("Phase 1 review contracts", () => {
   });
 
   it("accepts bounded host-derived control-flow context without treating it as a finding", () => {
-    expect(validateReviewTask({
-      ...task,
-      controlFlowDeltas: [{
-        file: "src/a.ts",
-        startLine: 4,
-        endLine: 4,
-        state: "input = null",
-        previousOutcome: "blocked",
-        currentOutcome: "passes",
-      }],
-    }, { existingFiles: files, knownSymbols: ["run"] })).toMatchObject({
+    expect(
+      validateReviewTask(
+        {
+          ...task,
+          controlFlowDeltas: [
+            {
+              file: "src/a.ts",
+              startLine: 4,
+              endLine: 4,
+              state: "input = null",
+              previousOutcome: "blocked",
+              currentOutcome: "passes",
+            },
+          ],
+        },
+        { existingFiles: files, knownSymbols: ["run"] },
+      ),
+    ).toMatchObject({
       controlFlowDeltas: [expect.objectContaining({ currentOutcome: "passes" })],
     });
   });
 
   it("accepts finding, no_finding, and insufficient_context as distinct states", () => {
     expect(validateCandidateReviewOutput(validOutput(), { existingFiles: files }).status).toBe("finding");
-    expect(validateCandidateReviewOutput({ status: "no_finding", findings: [], evidenceNeeds: [], contextRequests: [] }).status).toBe("no_finding");
-    expect(validateCandidateReviewOutput({
-      status: "insufficient_context",
-      findings: [],
-      evidenceNeeds: [{ locatorId: "loc-caller", kind: "caller", reason: "caller contract is missing" }],
-      contextRequests: [{ file: "src/caller.ts", symbol: "useRun", reason: "caller contract is missing" }],
-    }).status).toBe("insufficient_context");
+    expect(
+      validateCandidateReviewOutput({ status: "no_finding", findings: [], evidenceNeeds: [], contextRequests: [] })
+        .status,
+    ).toBe("no_finding");
+    expect(
+      validateCandidateReviewOutput({
+        status: "insufficient_context",
+        findings: [],
+        evidenceNeeds: [{ locatorId: "loc-caller", kind: "caller", reason: "caller contract is missing" }],
+        contextRequests: [{ file: "src/caller.ts", symbol: "useRun", reason: "caller contract is missing" }],
+      }).status,
+    ).toBe("insufficient_context");
   });
 
   it("requires finding anchor, trigger, invariant, impact, and typed evidence needs", () => {
@@ -134,24 +146,33 @@ describe("Phase 1 review contracts", () => {
   });
 
   it("accepts only typed evidence needs that use allowed, in-scope locators", () => {
-    expect(validateCandidateReviewOutput(validOutput(), {
-      existingFiles: files,
-      allowedEvidenceLocators: task.allowedEvidenceLocators,
-    } as never)).toBeTruthy();
+    expect(
+      validateCandidateReviewOutput(validOutput(), {
+        existingFiles: files,
+        allowedEvidenceLocators: task.allowedEvidenceLocators,
+      } as never),
+    ).toBeTruthy();
     for (const evidenceNeed of [
       { locatorId: "unknown", kind: "caller", reason: "missing" },
       { locatorId: "loc-caller", kind: "unsupported", reason: "wrong kind" },
       { locatorId: "loc-caller", kind: "caller", file: "../secret", reason: "escape" },
     ]) {
-      expect(() => validateCandidateReviewOutput(validOutput({ evidenceNeeds: [evidenceNeed] }), {
-        existingFiles: files,
-        allowedEvidenceLocators: task.allowedEvidenceLocators,
-      } as never)).toThrow();
+      expect(() =>
+        validateCandidateReviewOutput(validOutput({ evidenceNeeds: [evidenceNeed] }), {
+          existingFiles: files,
+          allowedEvidenceLocators: task.allowedEvidenceLocators,
+        } as never),
+      ).toThrow();
     }
   });
 
   it("rejects out-of-workspace references, invalid ranges, enums, and budgets", () => {
-    expect(() => validateReviewTask({ ...task, unit: { ...unit, changedRanges: [{ file: "../secret", startLine: 2, endLine: 1 }] } })).toThrow();
+    expect(() =>
+      validateReviewTask({
+        ...task,
+        unit: { ...unit, changedRanges: [{ file: "../secret", startLine: 2, endLine: 1 }] },
+      }),
+    ).toThrow();
     expect(() => validateReviewTask({ ...task, lens: "unknown" })).toThrow();
     expect(() => validateReviewTask({ ...task, tokenBudget: 99 })).toThrow(/tokenBudget/);
     expect(() => validateReviewTask({ ...task, outputTokenBudget: 0 })).toThrow();
@@ -159,23 +180,41 @@ describe("Phase 1 review contracts", () => {
     expect(() => validateReviewTask(task, { existingFiles: ["src/other.ts"] })).toThrow(/nonexistent/);
     expect(() => validateReviewTask(task, { knownSymbols: ["other"] })).toThrow(/unknown symbol/);
     expect(() => validateCandidateReviewOutput(validOutput({ status: "unknown" }))).toThrow();
-    expect(() => validateCandidateReviewOutput(validOutput({
-      contextRequests: [{ file: "../secret", reason: "out of scope" }],
-    }), { existingFiles: files })).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput(
+        validOutput({
+          contextRequests: [{ file: "../secret", reason: "out of scope" }],
+        }),
+        { existingFiles: files },
+      ),
+    ).toThrow();
   });
 
   it("rejects mutually incompatible candidate states", () => {
     expect(() => validateCandidateReviewOutput(validOutput({ status: "no_finding" }))).toThrow();
-    expect(() => validateCandidateReviewOutput({
-      status: "no_finding",
-      findings: [],
-      evidenceNeeds: [],
-      contextRequests: [],
-      approval: true,
-    })).toThrow();
-    expect(() => validateCandidateReviewOutput(validOutput({ status: "insufficient_context", evidenceNeeds: [] }))).toThrow();
-    expect(() => validateCandidateReviewOutput({ status: "finding", findings: [], evidenceNeeds: [], contextRequests: [] })).toThrow();
-    expect(() => validateCandidateReviewOutput({ status: "no_finding", findings: [finding], evidenceNeeds: [], contextRequests: [] })).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput({
+        status: "no_finding",
+        findings: [],
+        evidenceNeeds: [],
+        contextRequests: [],
+        approval: true,
+      }),
+    ).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput(validOutput({ status: "insufficient_context", evidenceNeeds: [] })),
+    ).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput({ status: "finding", findings: [], evidenceNeeds: [], contextRequests: [] }),
+    ).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput({
+        status: "no_finding",
+        findings: [finding],
+        evidenceNeeds: [],
+        contextRequests: [],
+      }),
+    ).toThrow();
   });
 
   it("rejects malformed and extra fields at every contract boundary", () => {
@@ -183,6 +222,8 @@ describe("Phase 1 review contracts", () => {
     expect(() => validateReviewTask({ ...task, unit: { ...unit, extra: true } })).toThrow();
     expect(() => validateCandidateReviewOutput({ ...validOutput(), extra: true })).toThrow();
     expect(() => validateCandidateReviewOutput(validOutput({ findings: [{ ...finding, extra: true }] }))).toThrow();
-    expect(() => validateCandidateReviewOutput(validOutput({ evidenceNeeds: [{ ...finding.evidenceNeeds[0], extra: true }] }))).toThrow();
+    expect(() =>
+      validateCandidateReviewOutput(validOutput({ evidenceNeeds: [{ ...finding.evidenceNeeds[0], extra: true }] })),
+    ).toThrow();
   });
 });

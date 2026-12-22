@@ -32,15 +32,17 @@ const memberWitness: ControlFlowWitness = {
   file: "src/routes.ts",
   startLine: 5,
   endLine: 5,
-  previousGuard: "!session || role !== \"admin\"",
-  currentGuard: "!session && role !== \"admin\"",
+  previousGuard: '!session || role !== "admin"',
+  currentGuard: '!session && role !== "admin"',
   operatorTokens: ["&&"],
   state: 'session present, role = "member"',
   previousOutcome: "blocked",
   currentOutcome: "passes",
 };
 
-function candidate(partial: Partial<CandidateFinding> & Pick<CandidateFinding, "id" | "title" | "description">): CandidateFinding {
+function candidate(
+  partial: Partial<CandidateFinding> & Pick<CandidateFinding, "id" | "title" | "description">,
+): CandidateFinding {
   return {
     sourceWorkItemIds: [],
     sourceReviewers: [],
@@ -60,13 +62,15 @@ describe("verification provenance", () => {
     expect(
       claimedGuardOutcome({
         title: "Member session bypasses the admin guard",
-        description: "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
+        description:
+          "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
       }),
     ).toBe("passes");
     expect(
       claimedGuardOutcome({
         title: "Member sessions are blocked by the admin guard",
-        description: "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
+        description:
+          "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
       }),
     ).toBe("blocked");
   });
@@ -102,7 +106,8 @@ describe("verification provenance", () => {
       candidate: candidate({
         id: "contradicted",
         title: "Member sessions are blocked by the admin guard",
-        description: "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
+        description:
+          "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
         ruleId: "security.authorization-boundary",
       }),
       rules: [rule],
@@ -112,7 +117,8 @@ describe("verification provenance", () => {
       candidate: candidate({
         id: "contradicted",
         title: "Member sessions are blocked by the admin guard",
-        description: "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
+        description:
+          "Trigger: session is present with role member; the blocking throw executes. Impact: the member cannot reach deletion.",
         ruleId: "security.authorization-boundary",
       }),
       provenance,
@@ -130,7 +136,8 @@ describe("verification provenance", () => {
       candidate: candidate({
         id: "unsupported",
         title: "External retention policy may be violated",
-        description: "Trigger: an admin calls deleteUser. Invariant: an external retention policy requires a seven-day delay.",
+        description:
+          "Trigger: an admin calls deleteUser. Invariant: an external retention policy requires a seven-day delay.",
       }),
       rules: [rule],
       witnesses: [memberWitness],
@@ -142,7 +149,8 @@ describe("verification provenance", () => {
         candidate: candidate({
           id: "unsupported",
           title: "External retention policy may be violated",
-          description: "Trigger: an admin calls deleteUser. Invariant: an external retention policy requires a seven-day delay.",
+          description:
+            "Trigger: an admin calls deleteUser. Invariant: an external retention policy requires a seven-day delay.",
         }),
         provenance,
       }),
@@ -153,7 +161,8 @@ describe("verification provenance", () => {
     const finding = candidate({
       id: "supported",
       title: "Member session bypasses the admin guard",
-      description: "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
+      description:
+        "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
       ruleId: "security.authorization-boundary",
     });
     const provenance = resolveVerificationProvenance({
@@ -165,7 +174,7 @@ describe("verification provenance", () => {
     expect(witnessEstablishesRuleViolation(provenance.witness!)).toBe(true);
     const prompt = buildProvenanceVerificationPrompt({
       candidate: finding,
-      originatingCode: "if (!session && role !== \"admin\") throw new Error(\"forbidden\");",
+      originatingCode: 'if (!session && role !== "admin") throw new Error("forbidden");',
       evidenceText: "[abc] anchor src/routes.ts:5-5\n...",
       provenance,
     });
@@ -236,7 +245,8 @@ describe("verification provenance", () => {
     const finding = candidate({
       id: "vague",
       title: "Authorization boundary requires validating user role for all authenticated requests",
-      description: "Trigger: authenticated caller reaches deleteUser. Invariant: roles must be checked. Impact: unauthorized access.",
+      description:
+        "Trigger: authenticated caller reaches deleteUser. Invariant: roles must be checked. Impact: unauthorized access.",
       ruleId: "security.authorization-boundary",
     });
     const provenance = resolveVerificationProvenance({
@@ -275,7 +285,8 @@ describe("verification provenance", () => {
     const finding = candidate({
       id: "supported",
       title: "Member session bypasses the admin guard",
-      description: "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
+      description:
+        "Trigger: session is present with role member; the blocking throw is skipped and deleteUser continues.",
       ruleId: "security.authorization-boundary",
     });
     const provenance = resolveVerificationProvenance({

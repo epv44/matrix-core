@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateWorkItemCandidate } from "../../src/agentsmith/candidate-generation.js";
-import {
-  buildTaskEvidenceLocatorTable,
-  selectorPromptText,
-} from "../../src/agentsmith/evidence-locators.js";
+import { buildTaskEvidenceLocatorTable, selectorPromptText } from "../../src/agentsmith/evidence-locators.js";
 import {
   buildEvidenceLocatorTable,
   deterministicEvidenceLocatorId,
@@ -109,10 +106,7 @@ describe("semantic evidence selector boundaries", () => {
     });
 
     expect(() =>
-      validateEvidenceLocatorRequest(
-        { locatorId: "selector-does-not-exist", evidenceKind: "definition" },
-        table,
-      ),
+      validateEvidenceLocatorRequest({ locatorId: "selector-does-not-exist", evidenceKind: "definition" }, table),
     ).toThrow(/unknown evidence locator ID/);
   });
 
@@ -178,11 +172,33 @@ describe("semantic evidence selector boundaries", () => {
     const table = buildTaskEvidenceLocatorTable({ snapshotId: "snapshot-a", workItem });
     const provider: ReviewProvider = {
       health: async () => ({ ok: true, models: ["small"] }),
-      invoke: async () => ({ raw: JSON.stringify({ c: [{ f: "src/producer.ts", l: 1, s: "high", k: "contract", t: "Null producer value", d: "Trigger: null; Invariant: consumer contract; Impact: failure", q: 0.9, e: [] }] }), usage: { inputTokens: 1, outputTokens: 1 } }),
+      invoke: async () => ({
+        raw: JSON.stringify({
+          c: [
+            {
+              f: "src/producer.ts",
+              l: 1,
+              s: "high",
+              k: "contract",
+              t: "Null producer value",
+              d: "Trigger: null; Invariant: consumer contract; Impact: failure",
+              q: 0.9,
+              e: [],
+            },
+          ],
+        }),
+        usage: { inputTokens: 1, outputTokens: 1 },
+      }),
     };
-    const result = await generateWorkItemCandidate({ item: workItem, profile, provider, allowedFiles: ["src/producer.ts"], maxCandidates: 1, allowedEvidenceSelectors: table.selectors });
+    const result = await generateWorkItemCandidate({
+      item: workItem,
+      profile,
+      provider,
+      allowedFiles: ["src/producer.ts"],
+      maxCandidates: 1,
+      allowedEvidenceSelectors: table.selectors,
+    });
     expect(result.candidates[0]?.evidenceRequests).toHaveLength(2);
     expect(result.candidates[0]?.evidenceRequests.map((request) => request.kind)).toEqual(["implementation", "type"]);
   });
-
 });

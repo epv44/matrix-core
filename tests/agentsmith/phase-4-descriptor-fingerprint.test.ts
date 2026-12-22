@@ -40,7 +40,10 @@ describe("Phase 4 descriptor fingerprints", () => {
       { ...descriptor, model: { ...descriptor.model, model: "different" } },
       { ...descriptor, descriptor: { ...descriptor.descriptor, snapshotId: "snapshot-b" } },
       { ...descriptor, descriptor: { ...descriptor.descriptor, outputContractVersion: "candidate-result/v2" } },
-      { ...descriptor, descriptor: { ...descriptor.descriptor, budget: { ...descriptor.descriptor.budget, inputTokens: 101 } } },
+      {
+        ...descriptor,
+        descriptor: { ...descriptor.descriptor, budget: { ...descriptor.descriptor.budget, inputTokens: 101 } },
+      },
     ];
     const fingerprint = deterministicReviewDescriptorFingerprint(descriptor);
     for (const input of inputs) expect(deterministicReviewDescriptorFingerprint(input)).not.toBe(fingerprint);
@@ -56,7 +59,9 @@ describe("Phase 4 descriptor fingerprints", () => {
     expect(isFreshDescriptorCacheEntry<{ answer: string }>(cached, fingerprint)).toBe(true);
     expect(isFreshDescriptorCacheEntry(cached, `${fingerprint.slice(0, -1)}0`)).toBe(false);
     expect(isFreshDescriptorCacheEntry({ ...cached, schemaVersion: 0 }, fingerprint)).toBe(false);
-    expect(isFreshDescriptorCacheEntry({ descriptorFingerprint: fingerprint, value: cached.value }, fingerprint)).toBe(false);
+    expect(isFreshDescriptorCacheEntry({ descriptorFingerprint: fingerprint, value: cached.value }, fingerprint)).toBe(
+      false,
+    );
     expect(isFreshDescriptorCacheEntry({ ...cached, value: undefined }, fingerprint)).toBe(false);
   });
 
