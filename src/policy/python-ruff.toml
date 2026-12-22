@@ -1,6 +1,19 @@
 [lint]
-select = ["E", "F", "I"]
+select = ["E", "F", "I", "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR1702"]
 ignore = ["E501"]
+preview = true
+explicit-preview-rules = true
+
+[lint.mccabe]
+max-complexity = 10
+
+[lint.pylint]
+max-statements = 40
+max-branches = 12
+max-returns = 6
+max-args = 5
+max-locals = 15
+max-nested-blocks = 5
 
 [format]
 quote-style = "double"

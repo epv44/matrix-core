@@ -142,7 +142,7 @@ not part of the published npm package or the `quality` CLI.
 
 ## Deterministic profiles
 
-- Python: Ruff lint, Ruff format check, mypy, Xenon with B/B/A limits, and deptry DEP004.
+- Python: Ruff lint (pycodestyle/pyflakes/isort plus McCabe `C901` and selected PLR method-size limits), Ruff format check, mypy, Xenon with B/B/A limits, and deptry DEP004. Ruff method-size rules cap complexity at 10, statements at 40, branches at 12, returns at 6, arguments at 5, locals at 15, and nested blocks at 5. File and class line-count limits are not enforced.
 - SQL: SQLFluff using MatrixCore's bundled rules. Declared Python facets extract DB-API SQL literals,
   constants, and static concatenations; unresolved executed SQL fails closed.
 - TypeScript: `tsc --noEmit` with MatrixCore quality overrides and ESLint using MatrixCore's bundled flat config.
