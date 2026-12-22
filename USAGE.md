@@ -128,7 +128,7 @@ quality trace list
 The MatrixCore source repository has a separate, unpublished eval lab for maintainers. Consumer
 installations do not include eval commands, fixtures, or corpus data.
 
-The full consumer profile includes Ruff, Ruff format, mypy, Xenon, and deptry for Python; tsc and
+The full consumer profile includes Ruff (including McCabe `C901` and selected PLR method-size limits), Ruff format, mypy, Xenon, and deptry for Python; tsc and
 ESLint for TypeScript; and SQLFluff for explicitly declared SQL facets. MatrixCore discovers nested
 package roots automatically. A manifest may select one locked GitHub policy bundle but cannot directly add raw
 commands, scripts, or executable plugins.

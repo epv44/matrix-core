@@ -104,6 +104,26 @@ describe("language workspace resolution", () => {
     ]);
   });
 
+  it("selects McCabe and method-size Ruff rules in the embedded policy", () => {
+    const ruff = resolvePolicy().checks.find((check) => check.id === "python.ruff");
+    expect(ruff?.configAsset).toBeTruthy();
+    const config = fs.readFileSync(ruff!.configAsset!, "utf8");
+    expect(config).toContain(
+      'select = ["E", "F", "I", "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0914", "PLR0915", "PLR1702"]',
+    );
+    expect(config).toContain('ignore = ["E501"]');
+    expect(config).toContain("preview = true");
+    expect(config).toContain("explicit-preview-rules = true");
+    expect(config).toMatch(/\[lint\.mccabe\]\s*max-complexity = 10/);
+    expect(config).toContain("max-statements = 40");
+    expect(config).toContain("max-branches = 12");
+    expect(config).toContain("max-returns = 6");
+    expect(config).toContain("max-args = 5");
+    expect(config).toContain("max-locals = 15");
+    expect(config).toContain("max-nested-blocks = 5");
+    expect(config).not.toMatch(/select = \[[^\]]*"PLR"/);
+  });
+
   it("attaches explicit SQL facets to the nearest language workspace", () => {
     const root = temp();
     write(path.join(root, "pyproject.toml"), "[project]\nname='sql-app'\n");
