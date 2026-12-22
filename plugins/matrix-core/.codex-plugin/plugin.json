@@ -1,6 +1,6 @@
 {
   "name": "matrix-core",
-  "version": "0.5.1+codex.20260823025837",
+  "version": "0.5.1+codex.20261222044350",
   "description": "Universal deterministic quality gates and advisory AgentSmith review",
   "author": {
     "name": "MatrixCore"

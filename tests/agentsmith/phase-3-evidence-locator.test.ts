@@ -14,16 +14,8 @@ const scope: ReviewScope = {
   changedFiles: ["src/consumer.ts"],
   changeSources: { "src/consumer.ts": ["working-tree"] },
   fileContents: {
-    "src/consumer.ts": [
-      "export function consume(): string {",
-      "  return produce();",
-      "}",
-    ].join("\n"),
-    "src/producer.ts": [
-      "export function produce(): string {",
-      '  return "value";',
-      "}",
-    ].join("\n"),
+    "src/consumer.ts": ["export function consume(): string {", "  return produce();", "}"].join("\n"),
+    "src/producer.ts": ["export function produce(): string {", '  return "value";', "}"].join("\n"),
     "src/config.ts": 'export const mode = "safe";\n',
   },
   suppliedContext: {},
@@ -62,7 +54,8 @@ function symbol(file: string, name: string, contentHash = "current") {
     qualifiedName: name,
     startLine: 1,
     endLine: 3,
-    contentHash: contentHash === "current" ? sha256(scope.fileContents[file] ?? scope.suppliedContext[file] ?? "") : contentHash,
+    contentHash:
+      contentHash === "current" ? sha256(scope.fileContents[file] ?? scope.suppliedContext[file] ?? "") : contentHash,
   };
 }
 
@@ -101,7 +94,13 @@ describe("Phase 3 constrained evidence locator contracts", () => {
   it("resolves a valid canonical symbol request", () => {
     const produce = symbol("src/producer.ts", "produce");
     const result = resolve(
-      { kind: "definition", locatorMode: "symbol", symbol: "produce", pathHint: "src/producer.ts", reason: "inspect producer" },
+      {
+        kind: "definition",
+        locatorMode: "symbol",
+        symbol: "produce",
+        pathHint: "src/producer.ts",
+        reason: "inspect producer",
+      },
       emptyGraph({ nodes: [{ symbol: produce, score: 100, distance: 1 }] }),
     );
 
@@ -125,7 +124,13 @@ describe("Phase 3 constrained evidence locator contracts", () => {
   it("rejects a stale graph symbol whose content identity does not match the frozen snapshot", () => {
     const staleProduce = symbol("src/producer.ts", "produce", sha256("hash-from-an-older-snapshot"));
     const result = resolve(
-      { kind: "definition", locatorMode: "symbol", symbol: "produce", pathHint: "src/producer.ts", reason: "inspect current producer" },
+      {
+        kind: "definition",
+        locatorMode: "symbol",
+        symbol: "produce",
+        pathHint: "src/producer.ts",
+        reason: "inspect current producer",
+      },
       emptyGraph({ nodes: [{ symbol: staleProduce, score: 100, distance: 1 }] }),
     );
 
@@ -140,7 +145,13 @@ describe("Phase 3 constrained evidence locator contracts", () => {
     const producer = symbol("src/producer.ts", "produce");
     const consumer = symbol("src/consumer.ts", "consume");
     const result = resolve(
-      { kind: "callers", locatorMode: "symbol", symbol: "produce", pathHint: "src/producer.ts", reason: "inspect callers" },
+      {
+        kind: "callers",
+        locatorMode: "symbol",
+        symbol: "produce",
+        pathHint: "src/producer.ts",
+        reason: "inspect callers",
+      },
       emptyGraph({
         nodes: [producer, consumer].map((item) => ({ symbol: item, score: 100, distance: 1 })),
         edges: [
@@ -210,11 +221,23 @@ describe("Phase 3 constrained evidence locator contracts", () => {
     });
 
     const callers = resolve(
-      { kind: "callers", locatorMode: "symbol", symbol: "produce", pathHint: "src/producer.ts", reason: "inspect callers" },
+      {
+        kind: "callers",
+        locatorMode: "symbol",
+        symbol: "produce",
+        pathHint: "src/producer.ts",
+        reason: "inspect callers",
+      },
       graph,
     );
     const callees = resolve(
-      { kind: "callees", locatorMode: "symbol", symbol: "consume", pathHint: "src/consumer.ts", reason: "inspect callees" },
+      {
+        kind: "callees",
+        locatorMode: "symbol",
+        symbol: "consume",
+        pathHint: "src/consumer.ts",
+        reason: "inspect callees",
+      },
       graph,
     );
 
@@ -238,7 +261,11 @@ describe("Phase 3 constrained evidence locator contracts", () => {
     );
 
     expect(result.outcomes[0]).toMatchObject({ status: "satisfied", resolverRoute: "repository-literal" });
-    expect(result.records[0]).toMatchObject({ file: "src/config.ts", requestKind: "config", relation: "repository-search" });
+    expect(result.records[0]).toMatchObject({
+      file: "src/config.ts",
+      requestKind: "config",
+      relation: "repository-search",
+    });
   });
 
   it("rejects expression-shaped symbol requests rather than reinterpreting them as literals", () => {

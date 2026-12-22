@@ -112,8 +112,7 @@ export function isReadsTypeWitnessFallbackRule(ruleId: string): boolean {
 export function prioritizeRulesForCallsInteraction<T extends { id: string }>(rules: T[]): T[] {
   return [...rules].sort(
     (left, right) =>
-      callsInteractionRulePriority(right.id) - callsInteractionRulePriority(left.id) ||
-      left.id.localeCompare(right.id),
+      callsInteractionRulePriority(right.id) - callsInteractionRulePriority(left.id) || left.id.localeCompare(right.id),
   );
 }
 
@@ -166,39 +165,39 @@ export function selectRules(
           ),
         ];
   const callsInteraction =
-    !("metadata" in input) &&
-    input.kind === "interaction" &&
-    input.graphEdges.some((edge) => edge.kind === "calls");
+    !("metadata" in input) && input.kind === "interaction" && input.graphEdges.some((edge) => edge.kind === "calls");
   const readsTypeInteraction =
     !("metadata" in input) &&
     input.kind === "interaction" &&
     input.graphEdges.some((edge) => edge.kind === "reads-type");
-  return rules
-    .filter((rule) => matches(rule, { languages, text: code, edges, paths }))
-    // A declared severity is policy metadata, not a model-generated risk score.
-    // Preserve these rules under a bounded rule cap so a task can see the
-    // applicable policy that owns its classification.
-    .sort((left, right) => {
-      const severityRank = { critical: 4, high: 3, medium: 2, low: 1 } as const;
-      const leftRank = left.severity ? severityRank[left.severity] : 0;
-      const rightRank = right.severity ? severityRank[right.severity] : 0;
-      const edgeBias = callsInteraction
-        ? callsInteractionRulePriority(right.id) - callsInteractionRulePriority(left.id)
-        : readsTypeInteraction
-          ? readsTypeInteractionRulePriority(right.id) - readsTypeInteractionRulePriority(left.id)
-          : 0;
-      // Severity remains primary; edge bias only reorders within the same severity band.
-      return rightRank - leftRank || edgeBias || left.id.localeCompare(right.id);
-    })
-    .slice(0, limit)
-    .map((rule) => {
-      const text = verbose ? `${rule.short}\n${rule.explanation}` : rule.short;
-      return {
-        id: rule.id,
-        text,
-        estimatedTokens: Math.ceil(text.length / 3),
-        categories: [...rule.categories],
-        ...(rule.severity ? { severity: rule.severity } : {}),
-      };
-    });
+  return (
+    rules
+      .filter((rule) => matches(rule, { languages, text: code, edges, paths }))
+      // A declared severity is policy metadata, not a model-generated risk score.
+      // Preserve these rules under a bounded rule cap so a task can see the
+      // applicable policy that owns its classification.
+      .sort((left, right) => {
+        const severityRank = { critical: 4, high: 3, medium: 2, low: 1 } as const;
+        const leftRank = left.severity ? severityRank[left.severity] : 0;
+        const rightRank = right.severity ? severityRank[right.severity] : 0;
+        const edgeBias = callsInteraction
+          ? callsInteractionRulePriority(right.id) - callsInteractionRulePriority(left.id)
+          : readsTypeInteraction
+            ? readsTypeInteractionRulePriority(right.id) - readsTypeInteractionRulePriority(left.id)
+            : 0;
+        // Severity remains primary; edge bias only reorders within the same severity band.
+        return rightRank - leftRank || edgeBias || left.id.localeCompare(right.id);
+      })
+      .slice(0, limit)
+      .map((rule) => {
+        const text = verbose ? `${rule.short}\n${rule.explanation}` : rule.short;
+        return {
+          id: rule.id,
+          text,
+          estimatedTokens: Math.ceil(text.length / 3),
+          categories: [...rule.categories],
+          ...(rule.severity ? { severity: rule.severity } : {}),
+        };
+      })
+  );
 }

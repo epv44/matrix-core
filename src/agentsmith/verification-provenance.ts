@@ -4,9 +4,7 @@ import type { StructuredReviewRule, VerificationResult } from "./engine-types.js
 
 export const LEGACY_VERIFICATION_CONTRACT = "legacy-verdict/v1" as const;
 export const WITNESS_RULE_PROVENANCE_CONTRACT = "witness-rule-provenance/v1" as const;
-export type VerificationContractId =
-  | typeof LEGACY_VERIFICATION_CONTRACT
-  | typeof WITNESS_RULE_PROVENANCE_CONTRACT;
+export type VerificationContractId = typeof LEGACY_VERIFICATION_CONTRACT | typeof WITNESS_RULE_PROVENANCE_CONTRACT;
 
 export interface VerificationRuleProvenance {
   id: string;
@@ -127,10 +125,7 @@ function bindWitness(
       return { entry, overlap };
     })
     .sort((left, right) => right.overlap - left.overlap || left.entry.witnessKey.localeCompare(right.entry.witnessKey));
-  if (
-    scored[0]!.overlap > 0 &&
-    (scored.length === 1 || scored[0]!.overlap > (scored[1]?.overlap ?? 0))
-  )
+  if (scored[0]!.overlap > 0 && (scored.length === 1 || scored[0]!.overlap > (scored[1]?.overlap ?? 0)))
     return scored[0]!.entry;
   return undefined;
 }
@@ -179,11 +174,7 @@ export function failClosedProvenancePreflight(opts: {
       supportingEvidenceIds: [],
     };
   }
-  if (
-    opts.controlFlowWitnessesAvailable &&
-    isGuardAuthorizationClaim(candidate) &&
-    !provenance.witness
-  ) {
+  if (opts.controlFlowWitnessesAvailable && isGuardAuthorizationClaim(candidate) && !provenance.witness) {
     return {
       candidateId: candidate.id,
       verdict: "insufficient_evidence",
@@ -254,8 +245,7 @@ export function demoteUnpublishableVerified(opts: {
       candidateId: opts.candidate.id,
       verdict: "insufficient_evidence",
       confidence: Math.min(opts.outcome.confidence, 1),
-      reasoningSummary:
-        "host provenance publish gate: verified verdict missing supporting evidence citations",
+      reasoningSummary: "host provenance publish gate: verified verdict missing supporting evidence citations",
       supportingEvidenceIds: [],
     };
   }
@@ -270,10 +260,7 @@ export function demoteUnpublishableVerified(opts: {
         supportingEvidenceIds: opts.outcome.supportingEvidenceIds,
       };
     }
-  } else if (
-    opts.controlFlowWitnessesAvailable &&
-    isGuardAuthorizationClaim(opts.candidate)
-  ) {
+  } else if (opts.controlFlowWitnessesAvailable && isGuardAuthorizationClaim(opts.candidate)) {
     return {
       candidateId: opts.candidate.id,
       verdict: "insufficient_evidence",

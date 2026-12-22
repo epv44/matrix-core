@@ -76,10 +76,10 @@ export function formatAgentSmithReview(
         ? review.status === "completed"
           ? "Review execution completed, but one or more candidates remain unresolved. Do not interpret an empty finding list as approval"
           : review.coverage.timeout
-          ? "Review incomplete; partial review due to timeout. Do not interpret an empty finding list as approval"
-          : review.errors?.length
-            ? "Review incomplete; partial review due to provider failure. Do not interpret an empty finding list as approval"
-            : "Review incomplete; do not interpret an empty finding list as approval"
+            ? "Review incomplete; partial review due to timeout. Do not interpret an empty finding list as approval"
+            : review.errors?.length
+              ? "Review incomplete; partial review due to provider failure. Do not interpret an empty finding list as approval"
+              : "Review incomplete; do not interpret an empty finding list as approval"
         : review.coverage.selection === "bounded"
           ? "Bounded risk-ranked review completed; do not interpret an empty finding list as global approval"
           : "No verified findings";

@@ -192,7 +192,9 @@ export function candidateAnchorIssue(candidate: CandidateFinding, scope: ReviewS
   if (candidate.line < 1 || candidate.line > content.split("\n").length)
     return "finding line is outside the changed file";
   const exactRanges = parseAddedLineRanges(scope.diff).filter((range) => range.file === candidate.file);
-  const ranges = exactRanges.length ? exactRanges : changedRanges(scope.diff).filter((range) => range.file === candidate.file);
+  const ranges = exactRanges.length
+    ? exactRanges
+    : changedRanges(scope.diff).filter((range) => range.file === candidate.file);
   if (
     ranges.length &&
     !ranges.some((range) => candidate.line <= range.end && (candidate.endLine ?? candidate.line) >= range.start)
@@ -212,7 +214,9 @@ export function resolveEvidenceRequests(opts: {
   const records: EvidenceRecord[] = [];
   const gaps: string[] = [];
   const outcomes: EvidenceResolutionOutcome[] = [];
-  const symbols = opts.graph.nodes.map((node) => node.symbol).filter((symbol) => symbolMatchesSnapshot(opts.scope, symbol));
+  const symbols = opts.graph.nodes
+    .map((node) => node.symbol)
+    .filter((symbol) => symbolMatchesSnapshot(opts.scope, symbol));
   const maxPerRequest = opts.policy.maxRecordsPerRequest ?? 3;
   const maxPerCandidate = opts.policy.maxRecordsPerCandidate ?? 8;
   const requests = [
@@ -312,7 +316,9 @@ export function resolveEvidenceRequests(opts: {
       const symbolEnd = Math.min(lines.length, symbol.endLine);
       const locatorName = locator.symbolCandidates.at(-1);
       const matchedLine = locatorName
-        ? lines.findIndex((line, index) => index + 1 >= symbolStart && index + 1 <= symbolEnd && line.includes(locatorName)) + 1
+        ? lines.findIndex(
+            (line, index) => index + 1 >= symbolStart && index + 1 <= symbolEnd && line.includes(locatorName),
+          ) + 1
         : 0;
       const center = matchedLine >= symbolStart ? matchedLine : symbolStart;
       const snippetLines = Math.min(48, opts.policy.maxSnippetLines);
@@ -331,7 +337,8 @@ export function resolveEvidenceRequests(opts: {
         ),
       );
       resolverRoute = "graph-symbol";
-      if (records.length + requestRecords.length >= maxPerCandidate || requestRecords.length >= requestRecordLimit) break;
+      if (records.length + requestRecords.length >= maxPerCandidate || requestRecords.length >= requestRecordLimit)
+        break;
     }
     const fallbackPath = locator.pathHint ?? opts.candidate.file;
     if (!strictRelation && !literalMode && !requestRecords.length && fallbackPath && records.length < maxPerCandidate) {
@@ -385,7 +392,8 @@ export function resolveEvidenceRequests(opts: {
           ),
         );
         resolverRoute = "path-search";
-          if (records.length + requestRecords.length >= maxPerCandidate || requestRecords.length >= requestRecordLimit) break;
+        if (records.length + requestRecords.length >= maxPerCandidate || requestRecords.length >= requestRecordLimit)
+          break;
       }
     }
     if (!strictRelation && !requestRecords.length) {

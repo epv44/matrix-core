@@ -441,9 +441,8 @@ function boundedSnippet(
     while (localStart > desiredStart || localEnd < desiredEnd) {
       const expandStart = localStart > desiredStart;
       const expandEnd = localEnd < desiredEnd;
-      const nextStart = expandStart && (!expandEnd || localStart - desiredStart >= desiredEnd - localEnd)
-        ? localStart - 1
-        : localStart;
+      const nextStart =
+        expandStart && (!expandEnd || localStart - desiredStart >= desiredEnd - localEnd) ? localStart - 1 : localStart;
       const nextEnd = nextStart === localStart && expandEnd ? localEnd + 1 : localEnd;
       if (nextStart === localStart && nextEnd === localEnd) break;
       const next = lines.slice(nextStart, nextEnd).join("\n");
@@ -504,7 +503,10 @@ function boundedMultiRegionSnippets(
     const alloc =
       index === ordered.length - 1
         ? remaining
-        : Math.min(remaining - reservedForRest, Math.max(proportional, Math.min(focusNeed, remaining - reservedForRest)));
+        : Math.min(
+            remaining - reservedForRest,
+            Math.max(proportional, Math.min(focusNeed, remaining - reservedForRest)),
+          );
     const use = Math.max(32, Math.min(remaining, alloc));
     remaining = Math.max(0, remaining - use);
     return boundedSnippet(item, use, profile, range);
@@ -714,7 +716,10 @@ function workItemSharedOverheadTokens(item: ReviewWorkItem): number {
 }
 
 /** Aggregate packing cost: charge shared overhead once, then per-item content. */
-function packingChargeTokens(item: ReviewWorkItem, sharedOverheadCharged: boolean): {
+function packingChargeTokens(
+  item: ReviewWorkItem,
+  sharedOverheadCharged: boolean,
+): {
   cost: number;
   chargesOverhead: boolean;
 } {
@@ -1064,10 +1069,7 @@ export function buildWorkItems(opts: {
       const codesForSymbol = bySymbol.get(symbolKey(symbol)) ?? [];
       if (!primarySymbols.some((primary) => symbolKey(primary) === symbolKey(symbol))) return codesForSymbol;
       const nested = nestedChanged.filter(
-        (entry) =>
-          entry.file === symbol.file &&
-          entry.startLine >= symbol.startLine &&
-          entry.endLine <= symbol.endLine,
+        (entry) => entry.file === symbol.file && entry.startLine >= symbol.startLine && entry.endLine <= symbol.endLine,
       );
       if (!nested.length) return codesForSymbol;
       return codesForSymbol.flatMap((code) => {

@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  deriveEvalStatus,
-  evaluateOracleResolutions,
-} from "../../tools/agentsmith-evals/src/oracle-resolution.js";
+import { deriveEvalStatus, evaluateOracleResolutions } from "../../tools/agentsmith-evals/src/oracle-resolution.js";
 
 function definition(labels: Array<Record<string, unknown>>, outcome: "clear" | "findings" = "findings") {
   return {
@@ -58,10 +55,20 @@ describe("eval oracle resolution", () => {
   });
 
   it("records completed verifier abstention as eval partial, not execution partial", () => {
-    const candidate = { id: "candidate", file: "src/a.ts", line: 3, category: "contract", title: "expected", evidenceRequests: [] };
+    const candidate = {
+      id: "candidate",
+      file: "src/a.ts",
+      line: 3,
+      category: "contract",
+      title: "expected",
+      evidenceRequests: [],
+    };
     const audits = evaluateOracleResolutions({
       definition: definition([positive]),
-      execution: execution([candidate], [{ candidateId: "candidate", verdict: "insufficient_evidence", diagnostics: {} }]),
+      execution: execution(
+        [candidate],
+        [{ candidateId: "candidate", verdict: "insufficient_evidence", diagnostics: {} }],
+      ),
       result,
     });
     expect(audits[0]).toMatchObject({
@@ -73,7 +80,14 @@ describe("eval oracle resolution", () => {
   });
 
   it("fails when verification succeeds but the required final finding is not published", () => {
-    const candidate = { id: "candidate", file: "src/a.ts", line: 3, category: "contract", title: "expected", evidenceRequests: [] };
+    const candidate = {
+      id: "candidate",
+      file: "src/a.ts",
+      line: 3,
+      category: "contract",
+      title: "expected",
+      evidenceRequests: [],
+    };
     const audits = evaluateOracleResolutions({
       definition: definition([positive]),
       execution: execution([candidate], [{ candidateId: "candidate", verdict: "verified", diagnostics: {} }]),
@@ -100,7 +114,14 @@ describe("eval oracle resolution", () => {
 
   it("gives a definitive miss precedence over a different unproven candidate", () => {
     const second = { ...positive, id: "second", lineStart: 8, lineEnd: 8 };
-    const candidate = { id: "candidate", file: "src/a.ts", line: 8, category: "contract", title: "second", evidenceRequests: [] };
+    const candidate = {
+      id: "candidate",
+      file: "src/a.ts",
+      line: 8,
+      category: "contract",
+      title: "second",
+      evidenceRequests: [],
+    };
     const audits = evaluateOracleResolutions({
       definition: definition([positive, second]),
       execution: execution([candidate], [{ candidateId: "candidate", verdict: "likely", diagnostics: {} }]),
@@ -139,7 +160,14 @@ describe("eval oracle resolution", () => {
 
   it("records an unexpected unresolved candidate in an exhaustive negative case", () => {
     const negative = { ...positive, expectedPresence: false, expectedVerdict: "rejected" };
-    const candidate = { id: "other", file: "src/a.ts", line: 9, category: "contract", title: "other", evidenceRequests: [] };
+    const candidate = {
+      id: "other",
+      file: "src/a.ts",
+      line: 9,
+      category: "contract",
+      title: "other",
+      evidenceRequests: [],
+    };
     const exhaustive = {
       ...definition([negative], "clear"),
       groundTruth: { exhaustiveCandidates: true },
@@ -149,14 +177,18 @@ describe("eval oracle resolution", () => {
       execution: execution([candidate], [{ candidateId: "other", verdict: "insufficient_evidence", diagnostics: {} }]),
       result,
     });
-    expect(audits).toEqual(expect.arrayContaining([
-      expect.objectContaining({ oracleId: "unexpected:other", resolution: "unproven", oracleSatisfied: false }),
-    ]));
+    expect(audits).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ oracleId: "unexpected:other", resolution: "unproven", oracleSatisfied: false }),
+      ]),
+    );
     expect(
       deriveEvalStatus({
         executionStatus: "completed",
         oracleResolutions: audits,
-        stages: [{ stage: "aggregation", evaluation: "executed", causalStatus: "root-failure", metrics: [], diagnostics: [] }],
+        stages: [
+          { stage: "aggregation", evaluation: "executed", causalStatus: "root-failure", metrics: [], diagnostics: [] },
+        ],
       }),
     ).toBe("partial");
   });

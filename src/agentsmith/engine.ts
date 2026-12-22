@@ -40,7 +40,11 @@ import {
 } from "./candidate-generation.js";
 import { candidateAnchorIssue, evidenceRequestId, resolveEvidenceRequests } from "./evidence.js";
 import { deriveControlFlowDeltas, deriveControlFlowWitnesses } from "./control-flow-delta.js";
-import { buildTaskEvidenceLocatorTable, canonicalEvidenceLocatorTable, locatorToEvidenceRequest } from "./evidence-locators.js";
+import {
+  buildTaskEvidenceLocatorTable,
+  canonicalEvidenceLocatorTable,
+  locatorToEvidenceRequest,
+} from "./evidence-locators.js";
 import type {
   CandidateBatch,
   CandidateGenerationArm,
@@ -108,7 +112,9 @@ export function isFreshDescriptorCacheEntry<T>(
 ): cached is { schemaVersion: 1; descriptorFingerprint: string; value: T } {
   if (!cached || typeof cached !== "object") return false;
   const entry = cached as { schemaVersion?: unknown; descriptorFingerprint?: unknown; value?: unknown };
-  return entry.schemaVersion === 1 && entry.descriptorFingerprint === descriptorFingerprint && entry.value !== undefined;
+  return (
+    entry.schemaVersion === 1 && entry.descriptorFingerprint === descriptorFingerprint && entry.value !== undefined
+  );
 }
 
 async function cachedStage<T>(opts: {
@@ -134,7 +140,10 @@ async function cachedStage<T>(opts: {
     }
   const value = await opts.run();
   if (opts.enabled)
-    atomicWriteFile(target, `${JSON.stringify({ schemaVersion: 1, descriptorFingerprint: opts.descriptorFingerprint, value })}\n`);
+    atomicWriteFile(
+      target,
+      `${JSON.stringify({ schemaVersion: 1, descriptorFingerprint: opts.descriptorFingerprint, value })}\n`,
+    );
   return { value, cacheStatus: "miss", stale };
 }
 
@@ -298,11 +307,16 @@ function missingClaimDirectedRequest(
     return undefined;
   const subject = anchoredSymbol ?? candidate.primarySymbol;
   const relationshipLocator = locatorTable?.locators.find(
-    (locator) => locator.mode === "relationship" && locator.relationshipKind === "callers" && locator.sourceSymbol === subject,
+    (locator) =>
+      locator.mode === "relationship" && locator.relationshipKind === "callers" && locator.sourceSymbol === subject,
   );
   if (locatorTable && !relationshipLocator) return undefined;
   if (relationshipLocator)
-    return locatorToEvidenceRequest(relationshipLocator, "callers", "candidate omitted required evidence from an actual caller or consumer");
+    return locatorToEvidenceRequest(
+      relationshipLocator,
+      "callers",
+      "candidate omitted required evidence from an actual caller or consumer",
+    );
   return {
     kind: "callers" as const,
     locatorMode: "symbol" as const,
@@ -598,21 +612,26 @@ function uniqueRanges(ranges: SourceRange[]): SourceRange[] {
   return [...new Map(ranges.map((range) => [`${range.file}:${range.startLine}:${range.endLine}`, range])).values()];
 }
 
-function shadowReviewTask(item: ReviewWorkItem, opts: {
-  snapshotId: string;
-  profile: ModelProfile;
-  existingFiles: ReadonlySet<string>;
-  knownSymbols: ReadonlySet<string>;
-}): ReviewTask {
+function shadowReviewTask(
+  item: ReviewWorkItem,
+  opts: {
+    snapshotId: string;
+    profile: ModelProfile;
+    existingFiles: ReadonlySet<string>;
+    knownSymbols: ReadonlySet<string>;
+  },
+): ReviewTask {
   const changedRanges = uniqueRanges(
     (item.changedRegions ?? []).map((range) => ({ file: range.file, startLine: range.start, endLine: range.end })),
   );
   const fallbackRanges = uniqueRanges(
-    item.code.filter((snippet) => snippet.changed).map((snippet) => ({
-      file: snippet.file,
-      startLine: snippet.startLine,
-      endLine: snippet.endLine,
-    })),
+    item.code
+      .filter((snippet) => snippet.changed)
+      .map((snippet) => ({
+        file: snippet.file,
+        startLine: snippet.startLine,
+        endLine: snippet.endLine,
+      })),
   );
   const effectiveRanges = changedRanges.length ? changedRanges : fallbackRanges;
   const changedSymbols = item.primarySymbols.map((symbol) => ({
@@ -621,13 +640,16 @@ function shadowReviewTask(item: ReviewWorkItem, opts: {
     startLine: symbol.startLine,
     endLine: symbol.endLine,
   }));
-  const contextRefs = item.relatedSymbols.map((symbol) => ({
-    file: symbol.file,
-    symbol: symbol.qualifiedName,
-    startLine: symbol.startLine,
-    endLine: symbol.endLine,
-    reason: "related selected work-item context",
-  } satisfies ContextRef));
+  const contextRefs = item.relatedSymbols.map(
+    (symbol) =>
+      ({
+        file: symbol.file,
+        symbol: symbol.qualifiedName,
+        startLine: symbol.startLine,
+        endLine: symbol.endLine,
+        reason: "related selected work-item context",
+      }) satisfies ContextRef,
+  );
   const evidenceLocatorTable = buildTaskEvidenceLocatorTable({ snapshotId: opts.snapshotId, workItem: item });
   const allowedEvidenceLocators = evidenceLocatorTable.locators;
   const unitWithoutId: Omit<ReviewUnit, "id"> = {
@@ -653,7 +675,7 @@ function shadowReviewTask(item: ReviewWorkItem, opts: {
     question: "Identify correctness issues in this bounded review unit and request only necessary evidence.",
     changedRanges: effectiveRanges,
     contextRefs,
-                allowedEvidenceLocators,
+    allowedEvidenceLocators,
     tokenBudget: Math.max(1, item.estimatedTokens),
     outputTokenBudget: Math.max(1, Math.min(100_000, opts.profile.requestedOutputTokens)),
     modelCallBudget: 1,
@@ -702,7 +724,12 @@ function buildContractShadowAudit(opts: {
         taskId: task.taskId,
         descriptorHash: sha256(serializedDescriptor),
         descriptorFingerprint: dispatchDescriptorFingerprint(
-          { task, candidateArm: opts.candidateArm ?? "simplified-contract", inferenceMode: opts.inferenceMode ?? "structured", candidatePromptVariant: opts.candidatePromptVariant ?? "baseline" },
+          {
+            task,
+            candidateArm: opts.candidateArm ?? "simplified-contract",
+            inferenceMode: opts.inferenceMode ?? "structured",
+            candidatePromptVariant: opts.candidatePromptVariant ?? "baseline",
+          },
           opts.profile,
           "candidates",
         ),
@@ -833,7 +860,11 @@ export async function executeReviewEngine(opts: {
   let scoutTrace: EngineExecution["scout"];
   if (route.mode === "hybrid" && scoutProfile)
     try {
-      const { value: scout, cacheStatus, stale } = await cachedStage({
+      const {
+        value: scout,
+        cacheStatus,
+        stale,
+      } = await cachedStage({
         root: opts.root,
         enabled: opts.config.cache,
         stage: "scout",
@@ -937,7 +968,12 @@ export async function executeReviewEngine(opts: {
     ]),
   ]);
   const shadowKnownSymbols = new Set(
-    graph.nodes.flatMap(({ symbol }) => [symbol.name, symbol.qualifiedName, `${symbol.file}:${symbol.name}`, `${symbol.file}:${symbol.qualifiedName}`]),
+    graph.nodes.flatMap(({ symbol }) => [
+      symbol.name,
+      symbol.qualifiedName,
+      `${symbol.file}:${symbol.name}`,
+      `${symbol.file}:${symbol.qualifiedName}`,
+    ]),
   );
   const contractShadow = buildContractShadowAudit({
     selectedWorkItems,
@@ -971,7 +1007,7 @@ export async function executeReviewEngine(opts: {
       try {
         const { value, cacheStatus, stale } = await cachedStage({
           root: opts.root,
-        enabled: opts.config.cache,
+          enabled: opts.config.cache,
           stage: "specialist-candidates",
           key: { snapshot: opts.scope.id, projection: full.id, profile: candidateProfile, specialist },
           descriptorFingerprint: dispatchDescriptorFingerprint(
@@ -1025,12 +1061,32 @@ export async function executeReviewEngine(opts: {
       try {
         const { value, cacheStatus, stale } = await cachedStage({
           root: opts.root,
-        enabled: opts.config.cache && !opts.variant?.stream,
-        stage: "candidates",
-          key: { snapshot: opts.scope.id, item, profile: candidateProfile, evidenceLocatorTable, candidateArm: opts.variant?.candidateArm ?? "simplified-contract", inferenceMode: opts.variant?.inferenceMode ?? "structured", candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline", candidateThinkingTokens: opts.variant?.candidateThinkingTokens ?? null },
+          enabled: opts.config.cache && !opts.variant?.stream,
+          stage: "candidates",
+          key: {
+            snapshot: opts.scope.id,
+            item,
+            profile: candidateProfile,
+            evidenceLocatorTable,
+            candidateArm: opts.variant?.candidateArm ?? "simplified-contract",
+            inferenceMode: opts.variant?.inferenceMode ?? "structured",
+            candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline",
+            candidateThinkingTokens: opts.variant?.candidateThinkingTokens ?? null,
+          },
           descriptorFingerprint:
             contractShadow.entries.find((entry) => entry.sourceWorkItemId === item.id)?.descriptorFingerprint ??
-            dispatchDescriptorFingerprint({ snapshotId: opts.scope.id, item, evidenceLocatorTable, candidateArm: opts.variant?.candidateArm ?? "simplified-contract", inferenceMode: opts.variant?.inferenceMode ?? "structured", candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline" }, candidateProfile, "candidates"),
+            dispatchDescriptorFingerprint(
+              {
+                snapshotId: opts.scope.id,
+                item,
+                evidenceLocatorTable,
+                candidateArm: opts.variant?.candidateArm ?? "simplified-contract",
+                inferenceMode: opts.variant?.inferenceMode ?? "structured",
+                candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline",
+              },
+              candidateProfile,
+              "candidates",
+            ),
           run: () =>
             executionBudget.call((signal) =>
               generateWorkItemCandidate({
@@ -1056,7 +1112,18 @@ export async function executeReviewEngine(opts: {
           cacheStatus,
           descriptorFingerprint:
             contractShadow.entries.find((entry) => entry.sourceWorkItemId === item.id)?.descriptorFingerprint ??
-            dispatchDescriptorFingerprint({ snapshotId: opts.scope.id, item, evidenceLocatorTable, candidateArm: opts.variant?.candidateArm ?? "simplified-contract", inferenceMode: opts.variant?.inferenceMode ?? "structured", candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline" }, candidateProfile, "candidates"),
+            dispatchDescriptorFingerprint(
+              {
+                snapshotId: opts.scope.id,
+                item,
+                evidenceLocatorTable,
+                candidateArm: opts.variant?.candidateArm ?? "simplified-contract",
+                inferenceMode: opts.variant?.inferenceMode ?? "structured",
+                candidatePromptVariant: opts.variant?.candidatePromptVariant ?? "baseline",
+              },
+              candidateProfile,
+              "candidates",
+            ),
         };
       } catch (error) {
         captureProviderFailure(error, providerFailures);
@@ -1126,11 +1193,13 @@ export async function executeReviewEngine(opts: {
           estimatedTokens: 0,
         };
       const sourceItem = selectedWorkItems.find((item) => item.id === candidate.sourceWorkItemIds[0]);
-      const locatorTable = reviewPath === "specialist" || !sourceItem
-        ? undefined
-        : buildTaskEvidenceLocatorTable({ snapshotId: opts.scope.id, workItem: sourceItem });
+      const locatorTable =
+        reviewPath === "specialist" || !sourceItem
+          ? undefined
+          : buildTaskEvidenceLocatorTable({ snapshotId: opts.scope.id, workItem: sourceItem });
       const anchoredSymbol = sourceItem?.primarySymbols.find(
-        (symbol) => symbol.file === candidate.file && symbol.startLine <= candidate.line && symbol.endLine >= candidate.line,
+        (symbol) =>
+          symbol.file === candidate.file && symbol.startLine <= candidate.line && symbol.endLine >= candidate.line,
       )?.qualifiedName;
       const missingDirected = missingClaimDirectedRequest(candidate, locatorTable, anchoredSymbol);
       const candidateForResolution =
@@ -1141,7 +1210,9 @@ export async function executeReviewEngine(opts: {
         opts.variant?.resolveEvidence === false
           ? {
               records: [],
-              gaps: candidateForResolution.evidenceRequests.map((request) => `${request.kind}: evidence resolution disabled`),
+              gaps: candidateForResolution.evidenceRequests.map(
+                (request) => `${request.kind}: evidence resolution disabled`,
+              ),
               outcomes: candidateForResolution.evidenceRequests.map((request) => ({
                 requestId: evidenceRequestId(request),
                 request,
@@ -1150,7 +1221,12 @@ export async function executeReviewEngine(opts: {
                 reason: "evidence resolution disabled",
               })),
             }
-          : resolveEvidenceRequests({ candidate: candidateForResolution, scope: opts.scope, graph, policy: opts.config.evidence });
+          : resolveEvidenceRequests({
+              candidate: candidateForResolution,
+              scope: opts.scope,
+              graph,
+              policy: opts.config.evidence,
+            });
       if (missingDirected && reviewPath === "specialist") {
         const requestId = evidenceRequestId(missingDirected);
         const reason = missingDirected.reason;
@@ -1352,8 +1428,7 @@ export async function executeReviewEngine(opts: {
         controlFlowWitnessesAvailable: availableWitnesses.length > 0,
       });
       if (closed) {
-        if (closed.verdict === "verified")
-          throw new Error("host provenance preflight must never emit verified");
+        if (closed.verdict === "verified") throw new Error("host provenance preflight must never emit verified");
         return closed;
       }
     }
@@ -1401,11 +1476,7 @@ export async function executeReviewEngine(opts: {
       });
       const judged = judgedStage.value;
       judged.result.cacheStatus = judgedStage.cacheStatus;
-      judged.result.descriptorFingerprint = dispatchDescriptorFingerprint(
-        cacheKey,
-        verifierProfile,
-        "verification",
-      );
+      judged.result.descriptorFingerprint = dispatchDescriptorFingerprint(cacheKey, verifierProfile, "verification");
       if (judgedStage.stale) staleCacheEntries += 1;
       inputTokens += judged.inputTokens;
       outputTokens += judged.outputTokens;

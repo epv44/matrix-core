@@ -4,7 +4,8 @@ import type { ControlFlowDelta, ControlFlowWitness } from "../core/review-contra
 import type { ReviewWorkItem } from "./engine-types.js";
 
 const UNKNOWN = Symbol("unknown-control-flow-value");
-type Value = string | boolean | null | undefined | { readonly properties: Readonly<Record<string, Value>> } | typeof UNKNOWN;
+type Value =
+  string | boolean | null | undefined | { readonly properties: Readonly<Record<string, Value>> } | typeof UNKNOWN;
 
 interface GuardChange {
   file: string;
@@ -21,7 +22,11 @@ function ifStatement(source: string): ts.IfStatement | undefined {
 
 function blocks(statement: ts.IfStatement) {
   const then = statement.thenStatement;
-  return ts.isThrowStatement(then) || ts.isReturnStatement(then) || (ts.isBlock(then) && then.statements.some((entry) => ts.isThrowStatement(entry) || ts.isReturnStatement(entry)));
+  return (
+    ts.isThrowStatement(then) ||
+    ts.isReturnStatement(then) ||
+    (ts.isBlock(then) && then.statements.some((entry) => ts.isThrowStatement(entry) || ts.isReturnStatement(entry)))
+  );
 }
 
 function changedGuards(diff: string): GuardChange[] {
@@ -103,7 +108,11 @@ function truthy(value: Value): boolean | typeof UNKNOWN {
   return Boolean(value);
 }
 
-function evaluate(expression: ts.Expression, values: Readonly<Record<string, Value>>, aliases: ReadonlyMap<string, { base: string; property: string }>): Value {
+function evaluate(
+  expression: ts.Expression,
+  values: Readonly<Record<string, Value>>,
+  aliases: ReadonlyMap<string, { base: string; property: string }>,
+): Value {
   if (ts.isParenthesizedExpression(expression)) return evaluate(expression.expression, values, aliases);
   if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) return expression.text;
   if (expression.kind === ts.SyntaxKind.NullKeyword) return null;
@@ -113,13 +122,13 @@ function evaluate(expression: ts.Expression, values: Readonly<Record<string, Val
     const alias = aliases.get(expression.text);
     if (!alias) return UNKNOWN;
     const base = values[alias.base];
-    return base && typeof base === "object" ? base.properties[alias.property] ?? UNKNOWN : undefined;
+    return base && typeof base === "object" ? (base.properties[alias.property] ?? UNKNOWN) : undefined;
   }
   if (ts.isPropertyAccessExpression(expression)) {
     const base = evaluate(expression.expression, values, aliases);
     if (base === UNKNOWN) return UNKNOWN;
     if (base === null || base === undefined) return expression.questionDotToken ? undefined : UNKNOWN;
-    return typeof base === "object" ? base.properties[expression.name.text] ?? UNKNOWN : UNKNOWN;
+    return typeof base === "object" ? (base.properties[expression.name.text] ?? UNKNOWN) : UNKNOWN;
   }
   if (ts.isPrefixUnaryExpression(expression) && expression.operator === ts.SyntaxKind.ExclamationToken) {
     const value = truthy(evaluate(expression.operand, values, aliases));
@@ -162,12 +171,20 @@ function statesFor(source: string) {
 }
 
 function visible(item: ReviewWorkItem, delta: ControlFlowDelta) {
-  const ranges = item.promptVisibleRanges ?? item.code.map((snippet) => ({ file: snippet.file, start: snippet.startLine, end: snippet.endLine }));
-  return ranges.some((range) => range.file === delta.file && range.start <= delta.startLine && range.end >= delta.endLine);
+  const ranges =
+    item.promptVisibleRanges ??
+    item.code.map((snippet) => ({ file: snippet.file, start: snippet.startLine, end: snippet.endLine }));
+  return ranges.some(
+    (range) => range.file === delta.file && range.start <= delta.startLine && range.end >= delta.endLine,
+  );
 }
 
 /** Derive only mechanically proven guard-state changes from a TypeScript diff. */
-export function deriveControlFlowDeltas(opts: { diff: string; workItem: ReviewWorkItem; maxTokens?: number }): ControlFlowDelta[] {
+export function deriveControlFlowDeltas(opts: {
+  diff: string;
+  workItem: ReviewWorkItem;
+  maxTokens?: number;
+}): ControlFlowDelta[] {
   const source = opts.workItem.code.map((snippet) => snippet.content).join("\n");
   const aliases = optionalAliases(source);
   const deltas: ControlFlowDelta[] = [];
@@ -199,7 +216,10 @@ function operatorTokens(expression: ts.Expression): string[] {
   const result: string[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isBinaryExpression(node)) result.push(node.operatorToken.getText());
-    else if (ts.isPrefixUnaryExpression(node)) result.push(node.operator === ts.SyntaxKind.ExclamationToken ? "!" : ts.tokenToString(node.operator) ?? node.getText());
+    else if (ts.isPrefixUnaryExpression(node))
+      result.push(
+        node.operator === ts.SyntaxKind.ExclamationToken ? "!" : (ts.tokenToString(node.operator) ?? node.getText()),
+      );
     ts.forEachChild(node, visit);
   };
   visit(expression);
@@ -222,10 +242,7 @@ export function deriveControlFlowWitnesses(opts: {
   let usedTokens = 0;
   for (const guard of changedGuards(opts.diff)) {
     const owner = opts.workItem.primarySymbols
-      .filter(
-        (symbol) =>
-          symbol.file === guard.file && symbol.startLine <= guard.line && symbol.endLine >= guard.line,
-      )
+      .filter((symbol) => symbol.file === guard.file && symbol.startLine <= guard.line && symbol.endLine >= guard.line)
       .sort(
         (left, right) =>
           left.endLine - left.startLine - (right.endLine - right.startLine) ||

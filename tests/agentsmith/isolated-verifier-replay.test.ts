@@ -103,9 +103,11 @@ describe("isolated verifier replay", () => {
         2,
       ),
     ).toEqual(["verification", "verification", "verification"]);
-    expect(result.diagnostics.candidateCalls.every((call: { inputTokens: number; outputTokens: number }) =>
-      call.inputTokens === 0 && call.outputTokens === 0,
-    )).toBe(true);
+    expect(
+      result.diagnostics.candidateCalls.every(
+        (call: { inputTokens: number; outputTokens: number }) => call.inputTokens === 0 && call.outputTokens === 0,
+      ),
+    ).toBe(true);
     expect(result.diagnostics.candidates.map((candidate: { id: string }) => candidate.id)).toEqual(
       expect.arrayContaining([
         "replay-supported-member-bypass",
@@ -167,7 +169,11 @@ describe("isolated verifier replay", () => {
     expect(prompts.some((prompt) => prompt.includes("Member sessions are blocked by the admin guard"))).toBe(false);
     expect(verification).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ candidateId: "replay-supported-member-bypass", verdict: "verified", thinking: "check witness outcome against rule" }),
+        expect.objectContaining({
+          candidateId: "replay-supported-member-bypass",
+          verdict: "verified",
+          thinking: "check witness outcome against rule",
+        }),
         expect.objectContaining({
           candidateId: "replay-contradicted-member-blocked",
           verdict: "rejected",
@@ -180,9 +186,11 @@ describe("isolated verifier replay", () => {
         }),
       ]),
     );
-    expect(verification.every((item: { verdict: string }) => item.verdict !== "verified" || item.candidateId === "replay-supported-member-bypass")).toBe(
-      true,
-    );
+    expect(
+      verification.every(
+        (item: { verdict: string }) =>
+          item.verdict !== "verified" || item.candidateId === "replay-supported-member-bypass",
+      ),
+    ).toBe(true);
   });
-
 });

@@ -17,7 +17,13 @@ describe("AgentSmith stage scorecards", () => {
       code: [],
       rules: [],
       estimatedTokens: 100,
-      rankFactors: { edgeRisk, changedEndpoints: 1, productionSurface: 1, changedLines: 1, graphDegree: edgeRisk ? 1 : 0 },
+      rankFactors: {
+        edgeRisk,
+        changedEndpoints: 1,
+        productionSurface: 1,
+        changedLines: 1,
+        graphDegree: edgeRisk ? 1 : 0,
+      },
     }) as any;
 
   it("scores structural risk ordering without consulting selection budgets", () => {
@@ -44,7 +50,13 @@ describe("AgentSmith stage scorecards", () => {
     const definition = {
       expectations: {
         planning: {
-          files: [], symbols: [], edges: [], forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [], paths: [],
+          files: [],
+          symbols: [],
+          edges: [],
+          forbiddenFiles: [],
+          forbiddenSymbols: [],
+          forbiddenEdges: [],
+          paths: [],
           selection: { maxWorkItems: 2, maxTokens: 250, selected: ["Player"], requiredKinds: ["local"] },
         },
       },
@@ -55,11 +67,15 @@ describe("AgentSmith stage scorecards", () => {
       execution: {
         workItems: [player],
         projection: { code: [], audit: [] },
-        candidates: [], verification: [], evidence: {},
+        candidates: [],
+        verification: [],
+        evidence: {},
         route: { mode: "partitioned" },
       } as any,
       result: { findings: [], coverage: { candidateTokensEstimated: 200, candidateTokenBudget: 250 } } as any,
-      tier: "stage", hermetic: true, planningWorkItems: [player, sibling],
+      tier: "stage",
+      hermetic: true,
+      planningWorkItems: [player, sibling],
     });
     const selection = stages.find((stage) => stage.stage === "selection")!;
     expect(selection.metrics.find((metric) => metric.name === "selectionExpectedRecall")?.value).toBe(1);
@@ -71,8 +87,13 @@ describe("AgentSmith stage scorecards", () => {
     const definition = {
       expectations: {
         graph: {
-          files: [], symbols: [], edges: ["a.ts:A->b.ts:B:calls", "a.ts:A->c.ts:C:references"],
-          forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [], paths: [],
+          files: [],
+          symbols: [],
+          edges: ["a.ts:A->b.ts:B:calls", "a.ts:A->c.ts:C:references"],
+          forbiddenFiles: [],
+          forbiddenSymbols: [],
+          forbiddenEdges: [],
+          paths: [],
           graphScope: { exhaustiveNodes: ["a.ts:A"], highDegreeThreshold: 2 },
           adjacency: [{ node: "a.ts:A", expectedNeighbors: ["b.ts:B", "c.ts:C"], exhaustive: true }],
           graphFactors: [{ node: "a.ts:A", fanIn: 0, fanOut: 2, neighborDegree: 2, directedIncidentDegree: 2 }],
@@ -91,13 +112,19 @@ describe("AgentSmith stage scorecards", () => {
             { source: "a.ts:A", target: "b.ts:B", targetText: "B", kind: "calls", confidence: "syntactic" },
             { source: "a.ts:A", target: "c.ts:C", targetText: "C", kind: "references", confidence: "exact" },
           ],
-          selectedNodeKeys: [], omittedNodeKeys: [],
+          selectedNodeKeys: [],
+          omittedNodeKeys: [],
         },
         route: { mode: "partitioned" },
-        workItems: [], projection: { code: [], audit: [] }, candidates: [], verification: [], evidence: {},
+        workItems: [],
+        projection: { code: [], audit: [] },
+        candidates: [],
+        verification: [],
+        evidence: {},
       } as any,
       result: { findings: [], coverage: { candidateTokensEstimated: 0, candidateTokenBudget: 1 } } as any,
-      tier: "stage", hermetic: true,
+      tier: "stage",
+      hermetic: true,
     });
     const graph = stages.find((stage) => stage.stage === "graph")!;
     const value = (name: string) => graph.metrics.find((item) => item.name === name)?.value;
@@ -116,12 +143,23 @@ describe("AgentSmith stage scorecards", () => {
     const definition = {
       expectations: {
         graph: {
-          files: [], symbols: [], edges: ["missing.ts:M->target.ts:T:calls"],
-          forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [], paths: [],
+          files: [],
+          symbols: [],
+          edges: ["missing.ts:M->target.ts:T:calls"],
+          forbiddenFiles: [],
+          forbiddenSymbols: [],
+          forbiddenEdges: [],
+          paths: [],
         },
         planning: {
-          files: [], symbols: [], edges: [], forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [],
-          paths: [], route: "partitioned",
+          files: [],
+          symbols: [],
+          edges: [],
+          forbiddenFiles: [],
+          forbiddenSymbols: [],
+          forbiddenEdges: [],
+          paths: [],
+          route: "partitioned",
           riskRanking: { ordered: ["M"], mustOutrank: [], expectedEdges: [], units: [] },
           selection: { maxWorkItems: 1, maxTokens: 1000, selected: ["M"], requiredKinds: ["local"] },
         },
@@ -135,11 +173,25 @@ describe("AgentSmith stage scorecards", () => {
         graphManifest: { changedSymbols: [], nodes: [], edges: [], selectedNodeKeys: [], omittedNodeKeys: [] },
         route: { mode: "partitioned" },
         workItems: [workItem],
-        plannerManifest: [{ id: "M", kind: "local", priority: 1, files: ["M.ts"], symbols: ["M"], edges: [], rankFactors: workItem.rankFactors }],
-        projection: { code: [], audit: [] }, candidates: [], verification: [], evidence: {},
+        plannerManifest: [
+          {
+            id: "M",
+            kind: "local",
+            priority: 1,
+            files: ["M.ts"],
+            symbols: ["M"],
+            edges: [],
+            rankFactors: workItem.rankFactors,
+          },
+        ],
+        projection: { code: [], audit: [] },
+        candidates: [],
+        verification: [],
+        evidence: {},
       } as any,
       result: { findings: [], coverage: { candidateTokensEstimated: 0, candidateTokenBudget: 1000 } } as any,
-      tier: "isolated", hermetic: true,
+      tier: "isolated",
+      hermetic: true,
     });
     expect(stages.find((stage) => stage.stage === "graph")?.causalStatus).toBe("root-failure");
     expect(stages.find((stage) => stage.stage === "planning")?.causalStatus).toBe("healthy");
@@ -152,22 +204,34 @@ describe("AgentSmith stage scorecards", () => {
       definition: {
         expectations: {
           graph: {
-            files: [], symbols: [], edges: ["a.ts:A->b.ts:B:calls"],
-            forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [], paths: [],
+            files: [],
+            symbols: [],
+            edges: ["a.ts:A->b.ts:B:calls"],
+            forbiddenFiles: [],
+            forbiddenSymbols: [],
+            forbiddenEdges: [],
+            paths: [],
           },
         },
       } as any,
       trace: { scope: { changedFiles: [], manifest: [] } } as any,
       execution: {
         graphManifest: {
-          changedSymbols: [], nodes: [],
+          changedSymbols: [],
+          nodes: [],
           edges: [{ source: "a.ts:A", target: "b.ts:B", targetText: "B", kind: "calls", confidence: "exact" }],
-          selectedNodeKeys: [], omittedNodeKeys: [],
+          selectedNodeKeys: [],
+          omittedNodeKeys: [],
         },
-        workItems: [], projection: { code: [], audit: [] }, candidates: [], verification: [], evidence: {},
+        workItems: [],
+        projection: { code: [], audit: [] },
+        candidates: [],
+        verification: [],
+        evidence: {},
       } as any,
       result: { findings: [], coverage: {} } as any,
-      tier: "live", hermetic: false,
+      tier: "live",
+      hermetic: false,
     });
     const graph = stages.find((stage) => stage.stage === "graph")!;
     expect(graph.metrics.find((item) => item.name === "microEdgeRecall")?.value).toBeNull();
@@ -181,10 +245,20 @@ describe("AgentSmith stage scorecards", () => {
       status: "draft",
       kind: "benchmark",
       source: { traceId: "trace", traceSchemaVersion: 5, fixture: null },
-      sanitization: { reviewed: false, absolutePathsRemoved: true, sensitiveContentReviewed: false, redistributable: false },
+      sanitization: {
+        reviewed: false,
+        absolutePathsRemoved: true,
+        sensitiveContentReviewed: false,
+        redistributable: false,
+      },
       expectations: {
         planning: {
-          files: [], symbols: [], edges: [], forbiddenFiles: [], forbiddenSymbols: [], forbiddenEdges: [],
+          files: [],
+          symbols: [],
+          edges: [],
+          forbiddenFiles: [],
+          forbiddenSymbols: [],
+          forbiddenEdges: [],
           riskRanking: { ordered: ["Player"], mustOutrank: [{ higher: "", lower: "Sibling" }] },
         },
       },

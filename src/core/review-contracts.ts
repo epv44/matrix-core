@@ -338,7 +338,10 @@ const controlFlowWitnessSchema = z
       value.startLine < value.ownerSymbol.startLine ||
       value.endLine > value.ownerSymbol.endLine
     )
-      context.addIssue({ code: z.ZodIssueCode.custom, message: "control-flow witness must be contained by its owner symbol" });
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "control-flow witness must be contained by its owner symbol",
+      });
   });
 export const reviewBudgetSchema = z
   .object({

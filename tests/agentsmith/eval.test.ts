@@ -154,7 +154,10 @@ describe("AgentSmith eval cases", () => {
       ],
       models: { candidate: "small", verifier: "small-verifier" },
     } as any;
-    expect(configureEvalModelTarget(config, "small").models).toMatchObject({ candidate: "small", verifier: "small-verifier" });
+    expect(configureEvalModelTarget(config, "small").models).toMatchObject({
+      candidate: "small",
+      verifier: "small-verifier",
+    });
     expect(configureEvalModelTarget(config, "small", "qwen3.5:4b").model_profiles).toEqual([
       { id: "small", reviewCapability: "small", model: "qwen3.5:4b" },
       { id: "small-verifier", reviewCapability: "small", model: "small-verifier-model" },

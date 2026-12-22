@@ -5,7 +5,7 @@ import type { EngineExecution } from "../../src/agentsmith/engine-types.js";
 function execution(entries: NonNullable<EngineExecution["contractShadow"]>["entries"]): EngineExecution {
   return {
     contractShadow: { schemaVersion: 1, lens: "correctness", entries },
-    workItems: entries.map((entry) => ({ id: entry.sourceWorkItemId } as EngineExecution["workItems"][number])),
+    workItems: entries.map((entry) => ({ id: entry.sourceWorkItemId }) as EngineExecution["workItems"][number]),
   } as EngineExecution;
 }
 

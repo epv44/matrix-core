@@ -169,7 +169,9 @@ function addPythonReferenceEdges(
         if (target) bindings.set(parsed[2] ?? parsed[1], target);
       }
     }
-    for (const match of source.matchAll(/^\s*import\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?:\s+as\s+([A-Za-z_]\w*))?/gm)) {
+    for (const match of source.matchAll(
+      /^\s*import\s+([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?:\s+as\s+([A-Za-z_]\w*))?/gm,
+    )) {
       const importedModule = match[1].replaceAll(".", "/");
       const alias = match[2] ?? importedModule.split(".").at(-1)!;
       for (const symbol of item.symbols) {
@@ -199,7 +201,12 @@ function addPythonReferenceEdges(
           confidence: "exact",
           provider: "tree-sitter-wasm",
         };
-        if (!item.edges.some((existing) => existing.source === edge.source && existing.target === edge.target && existing.kind === edge.kind))
+        if (
+          !item.edges.some(
+            (existing) =>
+              existing.source === edge.source && existing.target === edge.target && existing.kind === edge.kind,
+          )
+        )
           item.edges.push(edge);
       }
     }
@@ -238,7 +245,8 @@ function scanWasmFile(root: string, file: GraphFile, language: Language) {
         contentHash: file.contentHash,
       });
     }
-    const nextClass = type === "class_definition" && nameNode ? source.slice(nameNode.startIndex, nameNode.endIndex) : className;
+    const nextClass =
+      type === "class_definition" && nameNode ? source.slice(nameNode.startIndex, nameNode.endIndex) : className;
     for (let index = 0; index < node.childCount; index++) visit(node.child(index), nextClass);
   };
   visit(tree.rootNode);

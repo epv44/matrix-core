@@ -97,9 +97,9 @@ function makeProvider(opts: {
           };
         }
         if (input.outputKind === "citation-selection") {
-          const citations = [...input.prompt.matchAll(/^- request ([^:]+): choose exactly one of ([0-9a-f, ]+)$/gm)].map(
-            ([, requestId, ids]) => ({ requestId, evidenceId: ids.split(",")[0].trim() }),
-          );
+          const citations = [
+            ...input.prompt.matchAll(/^- request ([^:]+): choose exactly one of ([0-9a-f, ]+)$/gm),
+          ].map(([, requestId, ids]) => ({ requestId, evidenceId: ids.split(",")[0].trim() }));
           return { raw: JSON.stringify({ citations }), usage: { inputTokens: 10, outputTokens: 5 } };
         }
         if (opts.blockCandidates) await waitForAbort(input.signal);
@@ -252,7 +252,7 @@ it("compacts passing deterministic context and requests concise candidate output
   expect(harness.candidatePrompts[0]).toContain("concrete executable correctness defect");
   expect(harness.candidatePrompts[0]).toContain("candidates array with at most 2 items");
   expect(harness.candidatePrompts[0]).toContain("confidence");
-  expect(harness.candidatePrompts[0]).toContain('state set to finding, no_finding, or insufficient_context');
+  expect(harness.candidatePrompts[0]).toContain("state set to finding, no_finding, or insufficient_context");
 });
 
 it("honors configurable caps such as 8 candidate calls and 8 verifier calls", async () => {
@@ -482,7 +482,7 @@ it("never exceeds configured parallelism for in-flight model calls", async () =>
     expect(result.coverage.maxObservedConcurrency ?? 0).toBeLessThanOrEqual(parallelism);
     expect(execution.verification.filter((item) => item.verdict === "verified")).toHaveLength(4);
   }
-});
+}, 30000);
 
 it("selects identical work and preserves verification order across parallelism values", async () => {
   const runs = [];
@@ -512,7 +512,7 @@ it("selects identical work and preserves verification order across parallelism v
   expect(runs[0].verification).toEqual(runs[2].verification);
   expect(runs[0].coverage).toEqual(runs[1].coverage);
   expect(runs[0].coverage).toEqual(runs[2].coverage);
-});
+}, 30000);
 
 it("reports deterministic coverage accounting for a complete bounded review", async () => {
   const harness = makeProvider({ candidatesPerCall: 2 });

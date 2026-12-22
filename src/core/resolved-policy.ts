@@ -280,8 +280,8 @@ export function agentSmithConfigFromPolicy(enabled: boolean, policy = resolvePol
     provider,
     base_url:
       provider === "vllm"
-        ? process.env.MATRIXCORE_VLLM_URL ?? "http://127.0.0.1:8000/v1"
-        : process.env.MATRIXCORE_OLLAMA_URL ?? "http://127.0.0.1:11434",
+        ? (process.env.MATRIXCORE_VLLM_URL ?? "http://127.0.0.1:8000/v1")
+        : (process.env.MATRIXCORE_OLLAMA_URL ?? "http://127.0.0.1:11434"),
     mode: "auto",
     model_profiles: modelProfiles,
     models: profile.defaultModels,

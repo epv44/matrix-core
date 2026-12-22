@@ -82,15 +82,27 @@ describe("canonical AgentSmith eval suite", () => {
 
   it("separates eval status from execution state and ignores intentional N/A stages", () => {
     expect(resultEvalStatus(passingResult())).toBe("pass");
-    expect(resultExecutionStatus(passingResult({ evalStatus: "partial", executionStatus: "completed" }))).toBe("partial");
+    expect(resultExecutionStatus(passingResult({ evalStatus: "partial", executionStatus: "completed" }))).toBe(
+      "partial",
+    );
     expect(resultExecutionStatus(passingResult({ incompatibilities: ["recording miss"] }))).toBe("incompatible");
     expect(
       resultExecutionStatus(
-        passingResult({ evalStatus: undefined, stages: [{ stage: "planning", evaluation: "not-evaluable", metrics: [], diagnostics: [] }] }),
+        passingResult({
+          evalStatus: undefined,
+          stages: [{ stage: "planning", evaluation: "not-evaluable", metrics: [], diagnostics: [] }],
+        }),
       ),
     ).toBe("unavailable");
     expect(resultExecutionStatus(passingResult({ errors: ["provider unavailable"] }))).toBe("error");
-    expect(resultExecutionStatus(passingResult({ evalStatus: undefined, stages: [{ stage: "evidence", evaluation: "executed", causalStatus: "downstream-blocked" }] }))).toBe("pass");
+    expect(
+      resultExecutionStatus(
+        passingResult({
+          evalStatus: undefined,
+          stages: [{ stage: "evidence", evaluation: "executed", causalStatus: "downstream-blocked" }],
+        }),
+      ),
+    ).toBe("pass");
     expect(
       resultExecutionStatus(
         passingResult({
@@ -150,7 +162,12 @@ describe("canonical AgentSmith eval suite", () => {
           id: "draft",
           scored: false,
           results: [
-            passingResult({ executionStatus: "partial", evalStatus: "partial", outcome: "incomplete", metrics: { precision: 0, recall: 0, f1: 0 } }),
+            passingResult({
+              executionStatus: "partial",
+              evalStatus: "partial",
+              outcome: "incomplete",
+              metrics: { precision: 0, recall: 0, f1: 0 },
+            }),
           ],
         },
       ],
@@ -223,13 +240,13 @@ describe("canonical AgentSmith eval suite", () => {
     });
     expect(aggregate.perCase).toHaveLength(2);
     expect(aggregate.componentMatrix.map((item) => item.caseId)).toEqual(["active"]);
-      expect(aggregate.pipeline.stages.map((item) => item.id)).toEqual([
-        "snapshot",
-        "graph",
-        "planning",
-        "ranking",
-        "selection",
-        "projection",
+    expect(aggregate.pipeline.stages.map((item) => item.id)).toEqual([
+      "snapshot",
+      "graph",
+      "planning",
+      "ranking",
+      "selection",
+      "projection",
       "candidates",
       "evidence",
       "verification",
@@ -250,7 +267,12 @@ describe("canonical AgentSmith eval suite", () => {
       incompleteReasons: [{ kind: "insufficient-evidence", id: "finding-1", detail: "caller evidence was missing" }],
     });
     const metrics = aggregateSuiteMetrics([partial]);
-    expect(metrics.finding).toMatchObject({ truePositive: 1, falsePositive: 2, falseNegative: 3, recall: { value: 0.25 } });
+    expect(metrics.finding).toMatchObject({
+      truePositive: 1,
+      falsePositive: 2,
+      falseNegative: 3,
+      recall: { value: 0.25 },
+    });
     expect(metrics.reliability.executionPartialRate).toMatchObject({ value: 1, numerator: 1, denominator: 1 });
 
     const aggregate = aggregateSuiteReport([
@@ -263,21 +285,34 @@ describe("canonical AgentSmith eval suite", () => {
   });
 
   it("aggregates ratio stage metrics by numerator and denominator", () => {
-    const make = (numerator: number, denominator: number) => passingResult({
-      stages: [{
-        stage: "graph",
-        evaluation: "executed",
-        causalStatus: "healthy",
-        metrics: [{ name: "microEdgeRecall", value: denominator ? numerator / denominator : null, numerator, denominator, direction: "higher" }],
-        diagnostics: [],
-      }],
-    });
+    const make = (numerator: number, denominator: number) =>
+      passingResult({
+        stages: [
+          {
+            stage: "graph",
+            evaluation: "executed",
+            causalStatus: "healthy",
+            metrics: [
+              {
+                name: "microEdgeRecall",
+                value: denominator ? numerator / denominator : null,
+                numerator,
+                denominator,
+                direction: "higher",
+              },
+            ],
+            diagnostics: [],
+          },
+        ],
+      });
     const aggregate = aggregateSuiteReport([
       { replay: "live", cases: [{ id: "a", suite: "component", results: [make(1, 1)] }] },
       { replay: "live", cases: [{ id: "a", suite: "component", results: [make(0, 100)] }] },
     ] as any);
     expect(aggregate.pipeline.stages.find((stage) => stage.id === "graph")?.metrics).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: "microEdgeRecall", value: 1 / 101, numerator: 1, denominator: 101 })]),
+      expect.arrayContaining([
+        expect.objectContaining({ name: "microEdgeRecall", value: 1 / 101, numerator: 1, denominator: 101 }),
+      ]),
     );
   });
 
@@ -342,10 +377,15 @@ describe("canonical AgentSmith eval suite", () => {
     const partialBaseline = createEvalSuiteBaseline(partialCurrent);
     expect(partialBaseline.schemaVersion).toBe(4);
     expect(partialBaseline.evidence.every((item) => item.evalStatus === "partial")).toBe(true);
-    expect(() => createEvalSuiteBaseline({
-      ...current,
-      execution: { ...current.execution, tiers: current.execution.tiers.map((item) => ({ ...item, status: "error" as const })) },
-    })).toThrow(/not baselineable/);
+    expect(() =>
+      createEvalSuiteBaseline({
+        ...current,
+        execution: {
+          ...current.execution,
+          tiers: current.execution.tiers.map((item) => ({ ...item, status: "error" as const })),
+        },
+      }),
+    ).toThrow(/not baselineable/);
     expect(validateEvalSuiteBaseline({ baseline: { ...baseline, metricCatalog: [] }, current }).ok).toBe(false);
   });
 
@@ -353,14 +393,25 @@ describe("canonical AgentSmith eval suite", () => {
     const current = {
       schemaVersion: 1,
       corpus: { activeHash: "b".repeat(64) },
-      configuration: { modes: ["partitioned-interactions"], tiers: [{ tier: "live", repetitions: 1, deterministic: false }] },
-      execution: { plannedRuns: 1, completedRuns: 1, tiers: [{ tier: "live" as const, repetitions: 1, deterministic: false, status: "partial" as const }] },
+      configuration: {
+        modes: ["partitioned-interactions"],
+        tiers: [{ tier: "live", repetitions: 1, deterministic: false }],
+      },
+      execution: {
+        plannedRuns: 1,
+        completedRuns: 1,
+        tiers: [{ tier: "live" as const, repetitions: 1, deterministic: false, status: "partial" as const }],
+      },
       reports: [{ replay: "live" as const, repeat: 1, modes: ["partitioned-interactions"], cases: [] }],
       topline: { finding: { recall: { value: 0.125, direction: "higher" } } },
       perCase: [],
     };
-    expect(validateSuiteBaselineEligibility(current, [{ tier: "live", repetitions: 1, deterministic: false }])).toEqual({ eligible: true, errors: [] });
-    expect(createEvalSuiteBaseline(current, [{ tier: "live", repetitions: 1, deterministic: false }]).evidence[0].evalStatus).toBe("partial");
+    expect(validateSuiteBaselineEligibility(current, [{ tier: "live", repetitions: 1, deterministic: false }])).toEqual(
+      { eligible: true, errors: [] },
+    );
+    expect(
+      createEvalSuiteBaseline(current, [{ tier: "live", repetitions: 1, deterministic: false }]).evidence[0].evalStatus,
+    ).toBe("partial");
   });
 
   it("derives the companion JSON path for HTML output", () => {
